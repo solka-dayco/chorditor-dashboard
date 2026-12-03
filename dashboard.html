@@ -1434,6 +1434,7 @@
       label: '플랫폼',
       order: ['android', 'ios', 'web'],
       names: { android: 'Android', ios: 'iOS', web: '웹' },
+      colors: { android: '#01875F', ios: '#0D96F6' },   // Google Play 브랜드 그린 / App Store 아이콘 블루
       key: (r) => (!r.active_30d ? '_inactive' : (r.platform || '_unknown')),
       unknown: { _unknown: '미상', _inactive: '30일 미접속' },
     },
