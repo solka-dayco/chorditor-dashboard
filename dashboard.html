@@ -1299,7 +1299,16 @@
   let chartRevenueHistory;
   function buildRevenueHistoryChart() {
     if (!_revData) return;
-    const rows = _revData.history || [];
+    // 매출이 없던 달도 0으로 채워 시간축이 건너뛰지 않게
+    const src = new Map((_revData.history || []).map((r) => [r.m, r]));
+    const rows = [];
+    const keys = [...src.keys()].sort();
+    if (keys.length) {
+      for (let t = new Date(keys[0] + '-01T00:00:00Z'); t.toISOString().slice(0, 7) <= keys[keys.length - 1]; t.setUTCMonth(t.getUTCMonth() + 1)) {
+        const m = t.toISOString().slice(0, 7);
+        rows.push(src.get(m) || { m, subs: 0, peakbox: 0, ads: 0 });
+      }
+    }
     const won = (v) => '₩' + Math.round(Number(v || 0)).toLocaleString();
     let cum = 0;
     const cumArr = rows.map((r) => (cum += Number(r.subs) + Number(r.peakbox) + Number(r.ads)));
