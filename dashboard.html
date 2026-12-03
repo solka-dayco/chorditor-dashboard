@@ -1398,6 +1398,7 @@
       label: '성별',
       order: ['male', 'female'],
       names: { male: '남', female: '여' },
+      colors: { male: '#4f7cff', female: '#E86FA0' },
       key: (r) => r.gender || '_unknown',
       unknown: { _unknown: '미상' },
     },
@@ -1492,7 +1493,7 @@
     // 미상류가 2개(데이터부족·미계산)인 항목은 진한 회색 / 연한 회색으로 구분
     return keys.map((k) => (SEG_DIMS[dimKey].unknown[k]
       ? [SEG_UNKNOWN_COLOR, '#d9d4cc'][u++ % 2]
-      : SEG_PALETTE[i++ % SEG_PALETTE.length]));
+      : (SEG_DIMS[dimKey].colors?.[k] || SEG_PALETTE[i++ % SEG_PALETTE.length])));
   }
 
   function segTotal() { return _segRows.reduce((a, r) => a + r.users, 0); }
