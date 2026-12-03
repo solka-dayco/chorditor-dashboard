@@ -1677,7 +1677,9 @@
       return;
     }
     if (!resp.ok) {
-      metaEl.textContent = '불러오지 못함';
+      let detail = '';
+      try { const e = await resp.json(); detail = [e.code, e.message].filter(Boolean).join(' '); } catch (_) {}
+      metaEl.textContent = `불러오지 못함 (HTTP ${resp.status}${detail ? ' · ' + detail : ''})`;
       return;
     }
     const json = await resp.json();
