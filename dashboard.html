@@ -985,7 +985,7 @@
     'peak_buffer (chordplay)': '피크 부족 · 코드반주',
     'peak_buffer (기타)': '피크 부족 · 기타',
   };
-  let _paywallRows = []; // 서버 기본순서(distinct_users desc) 그대로 보관 — 정렬 비활성 시 이걸로 복귀
+  let _paywallRows = []; // 서버 기본순서(converted_users desc, 동률은 distinct_users desc) 그대로 보관 — 정렬 비활성 시 이걸로 복귀
   let _paywallSort = { key: null, dir: null }; // dir: 'desc' | 'asc' | null(비활성)
 
   async function loadPaywallPaths() {
@@ -994,7 +994,7 @@
     if (!session) return;
 
     const windowKey = document.getElementById('paywall-window').value;
-    const url = `${SUPABASE_URL}/rest/v1/paywall_path_window_summary?select=*&window_key=eq.${windowKey}&order=distinct_users.desc`;
+    const url = `${SUPABASE_URL}/rest/v1/paywall_path_window_summary?select=*&window_key=eq.${windowKey}&order=converted_users.desc,distinct_users.desc`;
     const resp = await fetch(url, {
       headers: {
         'apikey': SUPABASE_ANON_KEY,
