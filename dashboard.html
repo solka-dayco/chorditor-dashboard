@@ -1689,8 +1689,10 @@
     const json = await resp.json();
     _segAll = json.rows || [];
     _segComputedAt = json.computed_at;
+    _segRefreshedAt = json.refreshed_at;
     segApplyScope();
   }
+  let _segRefreshedAt = null;
 
   // 대상 선택: 전체 가입자 / 최근 30일 활성(active_30d)
   let _segAll = [];
@@ -1699,7 +1701,8 @@
     _segRows = active ? _segAll.filter((r) => r.active_30d) : _segAll;
     const calc = _segComputedAt ? new Date(_segComputedAt).toLocaleDateString('sv-SE') : '없음';
     document.getElementById('seg-meta').textContent =
-      `${active ? '최근 30일 활성' : '가입자'} ${segTotal().toLocaleString()}명(테스트 계정 제외) · 페르소나·패턴 계산일 ${calc}`;
+      `${active ? '최근 30일 활성' : '가입자'} ${segTotal().toLocaleString()}명(테스트 계정 제외) · 페르소나·패턴 계산일 ${calc}`
+      + (_segRefreshedAt ? ` · 집계 ${new Date(_segRefreshedAt).toLocaleString('sv-SE').slice(0, 16)}` : '');
     segRenderAll();
   }
   document.getElementById('seg-scope').addEventListener('change', () => { if (_segAll.length) segApplyScope(); });
