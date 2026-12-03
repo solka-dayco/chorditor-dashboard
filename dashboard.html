@@ -1519,6 +1519,25 @@
           tooltip: { callbacks: { label: (it) => `${it.label}: ${it.parsed.toLocaleString()}명 (${segPct(it.parsed, total)}%)` } },
         },
       },
+      plugins: [{
+        // 조각 위에 비율 표시(3% 미만 조각은 좁아서 생략 — 툴팁으로 확인)
+        id: 'segDonutPct',
+        afterDatasetsDraw(chart) {
+          const { ctx } = chart;
+          const data = chart.data.datasets[0].data;
+          ctx.save();
+          ctx.font = '600 12px Pretendard, sans-serif';
+          ctx.fillStyle = '#fff';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          chart.getDatasetMeta(0).data.forEach((arc, i) => {
+            if (!total || data[i] / total < 0.03) return;
+            const { x, y } = arc.tooltipPosition();
+            ctx.fillText(`${segPct(data[i], total)}%`, x, y);
+          });
+          ctx.restore();
+        },
+      }],
     });
   }
 
