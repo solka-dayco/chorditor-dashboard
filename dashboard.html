@@ -317,6 +317,7 @@
   .db-rev-scroll { aspect-ratio: 1.15 / 1; max-height: 520px; } /* 정방형에 가까운 비율로 제한, 스크롤 없이 전체 기간 */
   .db-rev-canvas-wrap { position: relative; height: 100%; width: 100%; }
   .db-rev-note { font-size: 12px; color: var(--text-muted); }
+  .db-rev-table-gap { margin-top: 24px; }
   .db-rev-kpi-value { font-size: 32px; font-weight: 700; margin: 0; letter-spacing: -0.02em; }
   .db-rev-kpi-sub { font-size: 13px; color: var(--text-secondary); margin: 6px 0 0; line-height: 1.5; }
 
@@ -553,12 +554,16 @@
           </div>
         </div>
         <div class="db-rev-kpi">
-          <p class="db-card-label" id="rev-forecast-label">다음 정산 예상</p>
+          <p class="db-card-label" id="rev-forecast-label">이번 달 예상 매출</p>
           <p class="db-rev-kpi-value" id="rev-forecast">--</p>
           <p class="db-rev-kpi-sub" id="rev-forecast-sub">--</p>
         </div>
         <div class="db-rev-table">
           <table class="db-paywall-table">
+            <thead><tr><th>매출 항목</th><th>확정</th><th>예정</th><th>합계</th></tr></thead>
+            <tbody id="rev-month-body"><tr><td colspan="4" class="db-paywall-empty">불러오는 중</td></tr></tbody>
+          </table>
+          <table class="db-paywall-table db-rev-table-gap">
             <thead><tr><th>상품</th><th>결제</th><th>해지</th><th>활성</th></tr></thead>
             <tbody id="rev-table-body"><tr><td colspan="4" class="db-paywall-empty">불러오는 중</td></tr></tbody>
           </table>
@@ -1225,14 +1230,26 @@
   }
 
   function renderRevenueSide() {
-    const s = _revData.settlement || {};
-    const won = (v) => '₩' + Number(v || 0).toLocaleString();
-    const sd = s.settle_date ? `${Number(s.settle_date.slice(5, 7))}/${Number(s.settle_date.slice(8, 10))}` : '-';
-    document.getElementById('rev-forecast-label').textContent = `다음 정산 예상 (${sd} · ${s.month ? Number(s.month.slice(5, 7)) : '-'}월 결제분, 수수료 제외)`;
-    document.getElementById('rev-forecast').textContent = won((s.confirmed || 0) + (s.expected || 0));
+    const m = _revData.month || {};
+    const won = (v) => '₩' + Math.round(Number(v || 0)).toLocaleString();
+    const mRows = m.rows || [];
+    const conf = mRows.reduce((t, r) => t + Number(r.confirmed || 0), 0);
+    const exp = mRows.reduce((t, r) => t + Number(r.expected || 0), 0);
+    document.getElementById('rev-forecast-label').textContent =
+      `이번 달 예상 매출 (${m.month ? Number(m.month.slice(5, 7)) : '-'}월 · 수수료 제외)`;
+    document.getElementById('rev-forecast').textContent = won(conf + exp);
     document.getElementById('rev-forecast-sub').textContent =
-      `확정 ${won(s.confirmed)} (${s.confirmed_n || 0}건) · 남은 갱신 예정 ${won(s.expected)} (${s.expected_n || 0}건)` +
-      (s.list_price_n ? ` · ${s.list_price_n}건은 정가로 추정` : '');
+      `확정 ${won(conf)} · 예정 ${won(exp)} · 남은 ${m.days_left ?? '-'}일` +
+      (m.list_price_n ? ` · 구독 ${m.list_price_n}건은 정가로 추정` : '') +
+      ` · 광고 데이터 ${_revData.ad_last_date ? _revData.ad_last_date.slice(5).replace('-', '/') + '까지' : '없음'}`;
+    const MONTH_LABELS = { sub_monthly: '월간 구독', sub_yearly: '연간 구독 (÷12)', peakbox: '피크상자', ads: '광고' };
+    document.getElementById('rev-month-body').innerHTML = mRows.map((r) => `<tr>
+        <td>${MONTH_LABELS[r.kind] || r.kind}</td>
+        <td>${won(r.confirmed)}</td>
+        <td>${won(r.expected)}</td>
+        <td>${won(Number(r.confirmed || 0) + Number(r.expected || 0))}</td>
+      </tr>`).join('') +
+      `<tr><td><b>합계</b></td><td><b>${won(conf)}</b></td><td><b>${won(exp)}</b></td><td><b>${won(conf + exp)}</b></td></tr>`;
 
     const rows = (_revData.products || []).filter((r) => r.kind !== 'unknown' || r.pay > 0);
     const order = ['sub_monthly', 'sub_yearly', 'peakbox', 'unknown'];
