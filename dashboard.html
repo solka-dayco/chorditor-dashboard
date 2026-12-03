@@ -314,8 +314,8 @@
     .db-rev-chart-head { flex-direction: column; align-items: stretch; }
     .db-rev-unit button { flex: 1; min-height: 44px; } /* 터치 44px */
   }
-  .db-rev-scroll { overflow-x: auto; aspect-ratio: 1.15 / 1; max-height: 520px; } /* 정방형에 가까운 비율로 제한 */
-  .db-rev-canvas-wrap { position: relative; height: 100%; min-width: 100%; }
+  .db-rev-scroll { aspect-ratio: 1.15 / 1; max-height: 520px; } /* 정방형에 가까운 비율로 제한, 스크롤 없이 전체 기간 */
+  .db-rev-canvas-wrap { position: relative; height: 100%; width: 100%; }
   .db-rev-note { font-size: 12px; color: var(--text-muted); }
   .db-rev-kpi-value { font-size: 32px; font-weight: 700; margin: 0; letter-spacing: -0.02em; }
   .db-rev-kpi-sub { font-size: 13px; color: var(--text-secondary); margin: 6px 0 0; line-height: 1.5; }
@@ -1195,10 +1195,7 @@
     if (!_revData) return;
     document.querySelectorAll('#rev-unit button').forEach((b) => b.classList.toggle('active', b.dataset.unit === _revUnit));
     const rows = _revSeries(_revUnit);
-    // 막대 한 칸 최소 14px — 화면보다 넓어지면 가로 스크롤, 처음엔 최근(오른쪽 끝)이 보이게
-    const wrap = document.getElementById('rev-canvas-wrap');
-    const scroll = document.getElementById('rev-scroll');
-    wrap.style.width = Math.max(scroll.clientWidth, rows.length * 14) + 'px';
+    // 스크롤 없이 전체 기간을 한 화면에 — 막대 수가 많으면 막대가 가늘어짐
     const ctx = document.getElementById('canvas-revenue');
     if (chartRevenue) chartRevenue.destroy();
     chartRevenue = new Chart(ctx, {
@@ -1225,7 +1222,6 @@
         },
       },
     });
-    scroll.scrollLeft = scroll.scrollWidth;
   }
 
   function renderRevenueSide() {
@@ -1278,18 +1274,13 @@
     }
     const json = await resp.json();
     const key = JSON.stringify(json);
-    if (key === _revDataKey) return; // 1분 폴링 — 값이 그대로면 다시 안 그림(스크롤 위치 유지)
+    if (key === _revDataKey) return; // 1분 폴링 — 값이 그대로면 다시 안 그림
     _revDataKey = key;
     _revData = json;
     renderRevenueSide();
     buildRevenueChart();
   }
 
-  let _revResizeTimer = null;
-  window.addEventListener('resize', () => { // 막대 칸 폭이 화면 폭 기준이라 크기 바뀌면 다시 계산
-    clearTimeout(_revResizeTimer);
-    _revResizeTimer = setTimeout(buildRevenueChart, 200);
-  });
 
   document.querySelectorAll('#rev-unit button').forEach((b) => b.addEventListener('click', () => {
     _revUnit = b.dataset.unit;
