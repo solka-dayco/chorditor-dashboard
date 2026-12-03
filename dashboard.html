@@ -971,6 +971,12 @@
     'image_transparent': '이미지 투명배경',
     'image_scale': '이미지 배율 한도',
     'promo_expiry_notice': '7일 만료 알림',
+    'boost_end': '부스트 종료',
+    'peakbox_shop': '피크 상점 배너',
+    'note_scrap': '노트 스크랩',
+    'upgrade_modal': '업그레이드 모달',
+    'quiz_level': '퀴즈 레벨 잠금',
+    'scale_premium': '스케일 프리미엄',
     'peak_buffer (quiz)': '피크 부족 · 코드맞추기',
     'peak_buffer (scale)': '피크 부족 · 스케일훈련',
     'peak_buffer (strum)': '피크 부족 · 주법훈련',
@@ -988,7 +994,7 @@
     if (!session) return;
 
     const windowKey = document.getElementById('paywall-window').value;
-    const url = `${SUPABASE_URL}/rest/v1/paywall_path_window_summary?select=*&window_key=eq.${windowKey}&order=distinct_users.desc&limit=20`;
+    const url = `${SUPABASE_URL}/rest/v1/paywall_path_window_summary?select=*&window_key=eq.${windowKey}&order=distinct_users.desc`;
     const resp = await fetch(url, {
       headers: {
         'apikey': SUPABASE_ANON_KEY,
