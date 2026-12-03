@@ -318,6 +318,9 @@
   .db-rev-canvas-wrap { position: relative; height: 100%; width: 100%; }
   .db-rev-note { font-size: 12px; color: var(--text-muted); }
   .db-rev-table-gap { margin-top: 24px; }
+  .db-rev-hist-kpi { margin-top: 16px; }
+  .db-rev-hist-body { position: relative; height: 280px; margin-top: 16px; }
+  @media (min-width: 1080px) { .db-rev-hist-body { height: 340px; } }
   .db-rev-kpi-value { font-size: 32px; font-weight: 700; margin: 0; letter-spacing: -0.02em; }
   .db-rev-kpi-sub { font-size: 13px; color: var(--text-secondary); margin: 6px 0 0; line-height: 1.5; }
 
@@ -568,6 +571,29 @@
             <tbody id="rev-table-body"><tr><td colspan="4" class="db-paywall-empty">불러오는 중</td></tr></tbody>
           </table>
         </div>
+      </div>
+    </div>
+
+    <!-- ── 매출 이력 (rpc/dashboard_revenue → history) ── -->
+    <div class="db-chart-box db-chart-box--full" id="chart-revenue-history">
+      <div class="db-chart-header">
+        <h2 class="db-chart-title">매출 이력</h2>
+        <span class="db-rev-meta">월별 실제 매출 · 수수료 제외 · 연간 구독은 결제한 달에 전액</span>
+      </div>
+      <div class="db-rev-hist-kpi">
+        <p class="db-card-label">누적 매출</p>
+        <p class="db-rev-kpi-value" id="rev-cum-total">--</p>
+        <p class="db-rev-kpi-sub" id="rev-cum-sub">--</p>
+      </div>
+      <div class="db-rev-hist-body"><canvas id="canvas-revenue-history"></canvas></div>
+      <div class="db-chart-legend-row">
+        <div class="db-chart-legend">
+          <span class="db-legend-item"><span class="db-legend-dot" style="background:var(--blue);"></span>구독</span>
+          <span class="db-legend-item"><span class="db-legend-dot" style="background:#7B52CC;"></span>피크상자</span>
+          <span class="db-legend-item"><span class="db-legend-dot" style="background:#2E9E72;"></span>광고</span>
+          <span class="db-legend-item"><span class="db-legend-dot" style="background:var(--text-primary);"></span>누적 매출</span>
+        </div>
+        <span class="db-rev-note">11/27까지 RevenueCat 기록 · 광고 USD×1,400원</span>
       </div>
     </div>
 
@@ -1270,6 +1296,49 @@
       : '없음');
   }
 
+  let chartRevenueHistory;
+  function buildRevenueHistoryChart() {
+    if (!_revData) return;
+    const rows = _revData.history || [];
+    const won = (v) => '₩' + Math.round(Number(v || 0)).toLocaleString();
+    let cum = 0;
+    const cumArr = rows.map((r) => (cum += Number(r.subs) + Number(r.peakbox) + Number(r.ads)));
+    const sumOf = (k) => rows.reduce((t, r) => t + Number(r[k] || 0), 0);
+    document.getElementById('rev-cum-total').textContent = won(cum);
+    document.getElementById('rev-cum-sub').textContent =
+      `구독 ${won(sumOf('subs'))} · 피크상자 ${won(sumOf('peakbox'))} · 광고 ${won(sumOf('ads'))}` +
+      (rows.length ? ` · ${rows[0].m.replace('-', '.')}부터` : '');
+    const ctx = document.getElementById('canvas-revenue-history');
+    if (chartRevenueHistory) chartRevenueHistory.destroy();
+    chartRevenueHistory = new Chart(ctx, {
+      data: {
+        labels: rows.map((r) => r.m),
+        datasets: [
+          { type: 'bar', label: '구독', data: rows.map((r) => r.subs), backgroundColor: dbCssVar('--blue'), stack: 'm', yAxisID: 'y' },
+          { type: 'bar', label: '피크상자', data: rows.map((r) => r.peakbox), backgroundColor: '#7B52CC', stack: 'm', yAxisID: 'y' },
+          { type: 'bar', label: '광고', data: rows.map((r) => r.ads), backgroundColor: '#2E9E72', stack: 'm', yAxisID: 'y' },
+          { type: 'line', label: '누적 매출', data: cumArr, borderColor: dbCssVar('--text-primary'), backgroundColor: dbCssVar('--text-primary'),
+            yAxisID: 'yCum', tension: 0, pointRadius: 2, borderWidth: 2 },
+        ],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        animation: false,
+        interaction: { mode: 'index', intersect: false },
+        plugins: {
+          legend: { display: false },
+          tooltip: { callbacks: { label: (item) => `${item.dataset.label}: ${won(item.parsed.y)}` } },
+        },
+        scales: {
+          x: { stacked: true, grid: { display: false } },
+          y: { stacked: true, beginAtZero: true, grid: { color: dbChartGridColor() }, ticks: { callback: (v) => '₩' + Number(v).toLocaleString() }, title: { display: true, text: '월 매출' } },
+          yCum: { position: 'right', beginAtZero: true, grid: { drawOnChartArea: false }, ticks: { callback: (v) => '₩' + Number(v).toLocaleString() }, title: { display: true, text: '누적' } },
+        },
+      },
+    });
+  }
+
   async function loadRevenue() {
     const { data: { session } } = await sbAuth.auth.getSession();
     if (!session) return;
@@ -1297,6 +1366,7 @@
     _revDataKey = key;
     _revData = json;
     renderRevenueSide();
+    buildRevenueHistoryChart();
     buildRevenueChart();
   }
 
@@ -1673,6 +1743,7 @@
       if (historyRows.length) { buildActiveChart(); buildSignupsChart(); }
       if (_paywallRows.length) renderPaywallTable();
       buildRevenueChart();
+      buildRevenueHistoryChart();
       segRenderAll();
     }
   }
