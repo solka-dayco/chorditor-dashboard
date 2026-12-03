@@ -553,7 +553,7 @@
           </div>
         </div>
         <div class="db-rev-kpi">
-          <p class="db-card-label" id="rev-forecast-label">다음 달 예상 매출</p>
+          <p class="db-card-label" id="rev-forecast-label">다음 정산 예상</p>
           <p class="db-rev-kpi-value" id="rev-forecast">--</p>
           <p class="db-rev-kpi-sub" id="rev-forecast-sub">--</p>
         </div>
@@ -1225,12 +1225,14 @@
   }
 
   function renderRevenueSide() {
-    const f = _revData.forecast || {};
-    document.getElementById('rev-forecast-label').textContent = `다음 달 예상 매출 (${f.month || '-'})`;
-    document.getElementById('rev-forecast').textContent = '₩' + Number(f.amount || 0).toLocaleString();
+    const s = _revData.settlement || {};
+    const won = (v) => '₩' + Number(v || 0).toLocaleString();
+    const sd = s.settle_date ? `${Number(s.settle_date.slice(5, 7))}/${Number(s.settle_date.slice(8, 10))}` : '-';
+    document.getElementById('rev-forecast-label').textContent = `다음 정산 예상 (${sd} · ${s.month ? Number(s.month.slice(5, 7)) : '-'}월 결제분, 수수료 제외)`;
+    document.getElementById('rev-forecast').textContent = won((s.confirmed || 0) + (s.expected || 0));
     document.getElementById('rev-forecast-sub').textContent =
-      `월간 ${f.monthly_n || 0}명 · 연간 ${f.yearly_n || 0}명 갱신 예정` +
-      (f.list_price_n ? ` · ${f.list_price_n}명은 정가로 추정` : '');
+      `확정 ${won(s.confirmed)} (${s.confirmed_n || 0}건) · 남은 갱신 예정 ${won(s.expected)} (${s.expected_n || 0}건)` +
+      (s.list_price_n ? ` · ${s.list_price_n}건은 정가로 추정` : '');
 
     const rows = (_revData.products || []).filter((r) => r.kind !== 'unknown' || r.pay > 0);
     const order = ['sub_monthly', 'sub_yearly', 'peakbox', 'unknown'];
