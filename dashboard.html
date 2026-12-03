@@ -629,6 +629,10 @@
     <div class="db-section-head">
       <h2 class="db-section-title">유저 구성</h2>
       <span class="db-section-meta" id="seg-meta">불러오는 중…</span>
+      <select class="db-chart-select" id="seg-scope" aria-label="대상">
+        <option value="all">전체 가입자</option>
+        <option value="active">최근 30일 활성</option>
+      </select>
     </div>
 
     <div class="db-chart-box">
@@ -1683,12 +1687,22 @@
       return;
     }
     const json = await resp.json();
-    _segRows = json.rows || [];
+    _segAll = json.rows || [];
     _segComputedAt = json.computed_at;
+    segApplyScope();
+  }
+
+  // 대상 선택: 전체 가입자 / 최근 30일 활성(active_30d)
+  let _segAll = [];
+  function segApplyScope() {
+    const active = document.getElementById('seg-scope').value === 'active';
+    _segRows = active ? _segAll.filter((r) => r.active_30d) : _segAll;
     const calc = _segComputedAt ? new Date(_segComputedAt).toLocaleDateString('sv-SE') : '없음';
-    metaEl.textContent = `가입자 ${segTotal().toLocaleString()}명(테스트 계정 제외) · 페르소나·패턴 계산일 ${calc}`;
+    document.getElementById('seg-meta').textContent =
+      `${active ? '최근 30일 활성' : '가입자'} ${segTotal().toLocaleString()}명(테스트 계정 제외) · 페르소나·패턴 계산일 ${calc}`;
     segRenderAll();
   }
+  document.getElementById('seg-scope').addEventListener('change', () => { if (_segAll.length) segApplyScope(); });
 
   // ── 로그인 게이트 ──
   const gateEl = document.getElementById('db-gate');
