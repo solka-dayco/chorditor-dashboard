@@ -340,7 +340,6 @@
   .db-rev-month .db-paywall-table td.db-rev-item { text-align: left; }
   .db-rev-month .db-paywall-table td.db-rev-group { vertical-align: top; text-align: left; font-weight: 600; }
   .db-rev-month .db-paywall-table th:nth-child(2) { text-align: left; }
-  .db-rev-flow { position: relative; height: 140px; margin-top: 12px; }
   .db-rev-titlebar { display: flex; align-items: center; gap: 12px; }
   .db-rev-monthnav { display: flex; align-items: center; gap: 4px; }
   .db-rev-monthnav button {
@@ -812,8 +811,7 @@
           <button type="button" data-unit="month">월</button>
         </div>
       </div>
-      <div class="db-rev-scroll"><div class="db-rev-canvas-wrap"><canvas id="canvas-rev-subs"></canvas></div></div>
-      <div class="db-rev-flow"><canvas id="canvas-rev-subflow"></canvas></div>
+      <div class="db-rev-scroll"><div class="db-rev-canvas-wrap"><canvas id="canvas-rev-subflow"></canvas></div></div>
       <div class="db-chart-legend-row">
         <div class="db-chart-legend" id="rev-legend-subs"></div>
         <span class="db-rev-note" id="rev-note-subs"></span>
@@ -1602,7 +1600,7 @@
   // 종류마다 성격에 맞는 차트 하나, 축 하나
   //  구독 = 그 시점 인원(잔고) → 누적 영역 / 일회성 = 띄엄띄엄 생기는 건수 → 쌓은 막대 / 광고 = 매일 이어지는 횟수 → 꺾은선
   const REV_MODES = {
-    subs: { chart: 'area', unit: '명', note: '구독자 = 해지하지 않은 유료 구독 · 해지 기록 11/27부터', series: [
+    subs: { chart: 'area', unit: '명', note: '누적 구독자 = 지금까지 구독한 사람 수(해지 포함) · 해지 기록 11/27부터', series: [
       { f: 'active_monthly', label: '월간 구독자', color: () => '#4f7cff' },
       { f: 'active_yearly', label: '연간 구독자', color: () => '#2E9E72' },
     ] },
@@ -1656,9 +1654,13 @@
     Object.keys(REV_MODES).forEach(buildRevCountChart);
   }
 
-  // 구독자 카드 아래 — 언제 들어오고 나갔는지: 신규 구독은 위로, 해지는 아래로(같은 단위 '명')
+  // 구독자 카드 — 언제 들어오고 나갔는지: 신규 구독은 위로, 해지는 아래로(왼쪽 축)
+  //   + 누적 구독자 = 첫날부터 신규 구독을 더해 간 값(오른쪽 축). 해지는 빼지 않는다(현재 구독자는 아래 표)
   function buildSubFlowChart(unit, rows) {
     if (_revCharts.subflow) _revCharts.subflow.destroy();
+    let cum = 0;
+    const cumArr = rows.map((r) => (cum += r.sub_new || 0));
+    const peak = Math.max(1, ...rows.map((r) => Math.max(r.sub_new || 0, r.sub_cancel || 0)));
     _revCharts.subflow = new Chart(document.getElementById('canvas-rev-subflow'), {
       type: 'bar',
       data: {
@@ -1668,6 +1670,8 @@
         datasets: [
           { label: '신규 구독', data: rows.map((r) => r.sub_new || 0), backgroundColor: dbCssVar('--blue') },
           { label: '해지', data: rows.map((r) => -(r.sub_cancel || 0)), backgroundColor: dbCssVar('--accent') },
+          { type: 'line', label: '누적 구독자', data: cumArr, yAxisID: 'yCum', borderColor: dbCssVar('--text-primary'),
+            backgroundColor: dbCssVar('--text-primary'), tension: 0, pointRadius: 0, borderWidth: 2, stack: 'cum' },
         ],
       },
       options: {
@@ -1684,7 +1688,10 @@
         },
         scales: {
           x: { stacked: true, grid: { display: false }, ticks: { maxRotation: 0, autoSkip: true, maxTicksLimit: 8 } },
-          y: { stacked: true, grid: { color: dbChartGridColor() }, ticks: { precision: 0, callback: (v) => Math.abs(v) }, title: { display: true, text: '신규 / 해지' } },
+          y: { stacked: true, min: -peak, max: peak, grid: { color: dbChartGridColor() },   // 0 기준 위아래 대칭
+            ticks: { stepSize: Math.max(1, Math.ceil(peak / 3)), callback: (v) => (Number.isInteger(v) ? Math.abs(v) : '') },
+            title: { display: true, text: '신규 / 해지' } },
+          yCum: { position: 'right', beginAtZero: true, grid: { drawOnChartArea: false }, ticks: { precision: 0 }, title: { display: true, text: '누적' } },
         },
       },
     });
@@ -1700,10 +1707,11 @@
       `<span class="db-legend-item"><span class="db-legend-dot" style="background:${x.color()};"></span>${x.label}</span>`).join('');
     document.getElementById('rev-note-' + key).textContent = mode.note;
     renderRevCountTable(key);
-    if (key === 'subs') {
-      document.getElementById('rev-legend-subs').innerHTML += [['신규 구독', dbCssVar('--blue')], ['해지', dbCssVar('--accent')]].map(([l, c]) =>
+    if (key === 'subs') {   // 구독자 카드 = 신규·해지 막대 + 누적 구독자 선 (구독자 수 추이는 기록이 12/11부터라 뺌)
+      document.getElementById('rev-legend-subs').innerHTML = [['신규 구독', dbCssVar('--blue')], ['해지', dbCssVar('--accent')], ['누적 구독자', dbCssVar('--text-primary')]].map(([l, c]) =>
         `<span class="db-legend-item"><span class="db-legend-dot" style="background:${c};"></span>${l}</span>`).join('');
       buildSubFlowChart(unit, rows);
+      return;
     }
     // 스크롤 없이 전체 기간을 한 화면에 — 막대 수가 많으면 막대가 가늘어짐
     if (_revCharts[key]) _revCharts[key].destroy();
