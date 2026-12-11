@@ -340,6 +340,8 @@
   .db-rev-month .db-paywall-table td.db-rev-item { text-align: left; }
   .db-rev-month .db-paywall-table td.db-rev-group { vertical-align: top; text-align: left; font-weight: 600; }
   .db-rev-month .db-paywall-table th:nth-child(2) { text-align: left; }
+  .db-rev-flow { position: relative; height: 140px; margin-top: 12px; }
+  .db-rev-titlebar { display: flex; align-items: center; gap: 12px; }
   .db-rev-monthnav { display: flex; align-items: center; gap: 4px; }
   .db-rev-monthnav button {
     display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px;
@@ -746,23 +748,24 @@
      <div class="db-rev-top-grid">
      <section class="db-rev-hist">
       <div class="db-chart-header">
-        <h2 class="db-chart-title">매출 이력</h2>
-        <span class="db-rev-meta">월별 실제 매출 · 수수료 제외 · 연간 구독은 결제한 달에 전액</span>
+        <div class="db-rev-titlebar">
+          <h2 class="db-chart-title">매출 이력</h2>
+          <div class="db-rev-unit db-rev-unit--sm" id="rev-basis" aria-label="기준">
+            <button type="button" data-basis="revenue">매출</button>
+            <button type="button" data-basis="mrr">MRR</button>
+          </div>
+        </div>
+        <span class="db-rev-meta" id="rev-hist-meta"></span>
       </div>
       <div class="db-rev-hist-kpi">
-        <p class="db-card-label">누적 매출</p>
+        <p class="db-card-label" id="rev-cum-label">누적 매출</p>
         <p class="db-rev-kpi-value" id="rev-cum-total">--</p>
         <p class="db-rev-kpi-sub" id="rev-cum-sub">--</p>
       </div>
       <div class="db-rev-hist-body"><canvas id="canvas-revenue-history"></canvas></div>
       <div class="db-chart-legend-row">
-        <div class="db-chart-legend">
-          <span class="db-legend-item"><span class="db-legend-dot" style="background:var(--blue);"></span>구독</span>
-          <span class="db-legend-item"><span class="db-legend-dot" style="background:#7B52CC;"></span>피크상자</span>
-          <span class="db-legend-item"><span class="db-legend-dot" style="background:#2E9E72;"></span>광고</span>
-          <span class="db-legend-item"><span class="db-legend-dot" style="background:var(--text-primary);"></span>누적 매출</span>
-        </div>
-        <span class="db-rev-note">11/27까지 RevenueCat 기록 · 광고 USD×1,400원</span>
+        <div class="db-chart-legend" id="rev-hist-legend"></div>
+        <span class="db-rev-note" id="rev-hist-note"></span>
       </div>
      </section>
 
@@ -776,7 +779,7 @@
         <span class="db-rev-meta" id="rev-meta">--</span>
       </div>
       <div class="db-rev-kpi">
-        <p class="db-card-label">매출 (수수료 제외)</p>
+        <p class="db-card-label" id="rev-month-label">매출 (수수료 제외)</p>
         <p class="db-rev-kpi-value" id="rev-forecast">--</p>
         <p class="db-rev-kpi-sub" id="rev-forecast-sub">--</p>
       </div>
@@ -810,6 +813,7 @@
         </div>
       </div>
       <div class="db-rev-scroll"><div class="db-rev-canvas-wrap"><canvas id="canvas-rev-subs"></canvas></div></div>
+      <div class="db-rev-flow"><canvas id="canvas-rev-subflow"></canvas></div>
       <div class="db-chart-legend-row">
         <div class="db-chart-legend" id="rev-legend-subs"></div>
         <span class="db-rev-note" id="rev-note-subs"></span>
@@ -1473,7 +1477,7 @@
     buildSignupsChart();
   }
 
-  // ── 페이월 전환 경로 표 (paywall_path_window_summary, 구간별 정확집계) ──
+  // ── 페이월 전환 경로 표 (dashboard_paywall_paths — 빅쿼리에서 매일 계산, 전체 기간 기록) ──
   const PAYWALL_PATH_LABELS = {
     'onboarding': '온보딩',
     'profile': '프로필',
@@ -1496,6 +1500,7 @@
     'peak_buffer (chord_combo)': '피크 부족 · 코드조합',
     'peak_buffer (chordplay)': '피크 부족 · 코드반주',
     'peak_buffer (기타)': '피크 부족 · 기타',
+    '_unclassified': '미분류',
   };
   let _paywallRows = []; // 서버 기본순서(converted_users desc, 동률은 distinct_users desc) 그대로 보관 — 정렬 비활성 시 이걸로 복귀
   let _paywallSort = { key: null, dir: null }; // dir: 'desc' | 'asc' | null(비활성)
@@ -1506,7 +1511,7 @@
     if (!session) return;
 
     const windowKey = document.getElementById('paywall-window').value;
-    const url = `${SUPABASE_URL}/rest/v1/paywall_path_window_summary?select=*&window_key=eq.${windowKey}&order=converted_users.desc,distinct_users.desc`;
+    const url = `${SUPABASE_URL}/rest/v1/dashboard_paywall_paths?select=*&window_key=eq.${windowKey}&order=converted_users.desc,distinct_users.desc`;
     const resp = await fetch(url, {
       headers: {
         'apikey': SUPABASE_ANON_KEY,
@@ -1597,7 +1602,7 @@
   // 종류마다 성격에 맞는 차트 하나, 축 하나
   //  구독 = 그 시점 인원(잔고) → 누적 영역 / 일회성 = 띄엄띄엄 생기는 건수 → 쌓은 막대 / 광고 = 매일 이어지는 횟수 → 꺾은선
   const REV_MODES = {
-    subs: { chart: 'area', unit: '명', note: '기간 마지막 날 기준 · 해지 기록 11/27부터', series: [
+    subs: { chart: 'area', unit: '명', note: '구독자 = 해지하지 않은 유료 구독 · 해지 기록 11/27부터', series: [
       { f: 'active_monthly', label: '월간 구독자', color: () => '#4f7cff' },
       { f: 'active_yearly', label: '연간 구독자', color: () => '#2E9E72' },
     ] },
@@ -1651,6 +1656,40 @@
     Object.keys(REV_MODES).forEach(buildRevCountChart);
   }
 
+  // 구독자 카드 아래 — 언제 들어오고 나갔는지: 신규 구독은 위로, 해지는 아래로(같은 단위 '명')
+  function buildSubFlowChart(unit, rows) {
+    if (_revCharts.subflow) _revCharts.subflow.destroy();
+    _revCharts.subflow = new Chart(document.getElementById('canvas-rev-subflow'), {
+      type: 'bar',
+      data: {
+        labels: rows.map((r) => (unit === 'month'
+          ? `${Number(r.label.slice(5, 7))}월`
+          : `${Number(r.label.slice(5, 7))}/${Number(r.label.slice(8, 10))}`)),
+        datasets: [
+          { label: '신규 구독', data: rows.map((r) => r.sub_new || 0), backgroundColor: dbCssVar('--blue') },
+          { label: '해지', data: rows.map((r) => -(r.sub_cancel || 0)), backgroundColor: dbCssVar('--accent') },
+        ],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        animation: false,
+        interaction: { mode: 'index', intersect: false },
+        plugins: {
+          legend: { display: false },
+          tooltip: { callbacks: {
+            title: (items) => (unit === 'week' ? `${items[0].label} 주` : items[0].label),
+            label: (item) => `${item.dataset.label}: ${Math.abs(item.parsed.y)}명`,
+          } },
+        },
+        scales: {
+          x: { stacked: true, grid: { display: false }, ticks: { maxRotation: 0, autoSkip: true, maxTicksLimit: 8 } },
+          y: { stacked: true, grid: { color: dbChartGridColor() }, ticks: { precision: 0, callback: (v) => Math.abs(v) }, title: { display: true, text: '신규 / 해지' } },
+        },
+      },
+    });
+  }
+
   function buildRevCountChart(key) {
     const unit = _revUnits[key];
     document.querySelectorAll(`[data-rev-unit="${key}"] button`).forEach((b) => b.classList.toggle('active', b.dataset.unit === unit));
@@ -1661,6 +1700,11 @@
       `<span class="db-legend-item"><span class="db-legend-dot" style="background:${x.color()};"></span>${x.label}</span>`).join('');
     document.getElementById('rev-note-' + key).textContent = mode.note;
     renderRevCountTable(key);
+    if (key === 'subs') {
+      document.getElementById('rev-legend-subs').innerHTML += [['신규 구독', dbCssVar('--blue')], ['해지', dbCssVar('--accent')]].map(([l, c]) =>
+        `<span class="db-legend-item"><span class="db-legend-dot" style="background:${c};"></span>${l}</span>`).join('');
+      buildSubFlowChart(unit, rows);
+    }
     // 스크롤 없이 전체 기간을 한 화면에 — 막대 수가 많으면 막대가 가늘어짐
     if (_revCharts[key]) _revCharts[key].destroy();
     _revCharts[key] = new Chart(document.getElementById('canvas-rev-' + key), {
@@ -1711,6 +1755,14 @@
 
   // 월 매출 표 — 좌우 화살표로 한 달씩. 값은 매출 이력 막대와 같은 기준(그 달 실제 매출)
   let _revMonthIdx = null; // null = 가장 최근 달
+  // 매출(수금 기준) ↔ MRR(월 반복 매출) 전환. MRR = 월말 구독자 × 단가(수수료 제외)
+  //   월간 4,900원 · 연간 35,000원÷12 — 실제 결제액과 무관하게 정가로 통일, 피크상자·광고는 반복 매출이 아니라 제외
+  let _revBasis = 'revenue';
+  const MRR_PRICE = { monthly: 4900 * 0.85, yearly: 35000 / 12 * 0.85 };
+  const _revMrr = (r) => (r.mrr_monthly_n == null ? null
+    : r.mrr_monthly_n * MRR_PRICE.monthly + (r.mrr_yearly_n || 0) * MRR_PRICE.yearly);
+  const _revLegend = (items) => items.map(([label, color]) =>
+    `<span class="db-legend-item"><span class="db-legend-dot" style="background:${color};"></span>${label}</span>`).join('');
   function renderRevMonth() {
     const rows = _revHistoryRows();
     const won = (v) => '₩' + Math.round(Number(v || 0)).toLocaleString();
@@ -1728,8 +1780,14 @@
     next.disabled = idx === rows.length - 1;
     const isThisMonth = r.m === _revKstToday().slice(0, 7);
     document.getElementById('rev-month-title').textContent = `${r.m.slice(0, 4)}년 ${Number(r.m.slice(5, 7))}월`;
+    const isMrr = _revBasis === 'mrr';
+    document.getElementById('rev-month-label').textContent = isMrr ? 'MRR (수수료 제외)' : '매출 (수수료 제외)';
     // 구독 = 플랫폼별, 피크상자 = 묶음별, 광고 = 하나. 세부값이 없으면 분류 합계 한 줄
-    const groups = [
+    // MRR = 구독만, 월간·연간 구독자 × 단가
+    const groups = isMrr ? (r.mrr_monthly_n == null ? [] : [
+      ['구독', [[`월간 ${r.mrr_monthly_n.toLocaleString()}명`, r.mrr_monthly_n * MRR_PRICE.monthly],
+               [`연간 ${(r.mrr_yearly_n || 0).toLocaleString()}명`, (r.mrr_yearly_n || 0) * MRR_PRICE.yearly]]],
+    ]) : [
       ['구독', r.sub_ios != null ? [['iOS', r.sub_ios], ['Android', r.sub_android]] : [['', r.subs]]],
       ['피크상자', r.box10 != null ? [10, 30, 50, 100].map((k) => [`${k}개`, r['box' + k]]) : [['', r.peakbox]]],
       ['광고', [['', r.ads]]],
@@ -1737,10 +1795,12 @@
     const total = groups.reduce((t, [, items]) => t + items.reduce((u, [, v]) => u + Number(v || 0), 0), 0);
     const pct = (v) => (total ? `${(Number(v || 0) / total * 100).toFixed(1)}%` : '-');
     document.getElementById('rev-forecast').textContent = won(total);
-    document.getElementById('rev-forecast-sub').textContent = isThisMonth
+    document.getElementById('rev-forecast-sub').textContent = isMrr
+      ? (groups.length ? `${isThisMonth ? '지금' : '월말'} 구독자 × 월 4,900원 · 연 35,000원÷12` : '구독자 기록 없음')
+      : isThisMonth
       ? `${Number(_revKstToday().slice(5, 7))}/${Number(_revKstToday().slice(8, 10))}까지 · 광고 ${_revData.ad_last_date ? _revData.ad_last_date.slice(5).replace('-', '/') + '까지' : '데이터 없음'}`
       : '월 마감';
-    document.getElementById('rev-month-body').innerHTML = groups.map(([g, items]) => items.map(([k, v], i) =>
+    document.getElementById('rev-month-body').innerHTML = !groups.length ? '<tr><td colspan="4" class="db-paywall-empty">데이터 없음</td></tr>' : groups.map(([g, items]) => items.map(([k, v], i) =>
       `<tr>${i === 0 ? `<td rowspan="${items.length}" class="db-rev-group"${k ? '' : ' colspan="2"'}>${g}</td>` : ''}` +
       `${k ? `<td class="db-rev-item">${k}</td>` : ''}<td>${won(v)}</td><td>${pct(v)}</td></tr>`).join('')).join('');
     // 합계는 표와 떼어 아래쪽에 — 넓은 화면에서 왼쪽 매출 이력 차트 아래끝에 맞춤
@@ -1767,9 +1827,9 @@
       const rows = (_revData.products || []).filter((r) => r.kind !== 'peakbox' && (r.kind !== 'unknown' || r.pay > 0));
       const order = ['sub_monthly', 'sub_yearly', 'unknown'];
       rows.sort((x, y) => order.indexOf(x.kind) - order.indexOf(y.kind));
-      head = ['상품', '현재 구독자', '결제', '해지'];
-      body = rows.map((r) => [REV_KIND_LABELS[r.kind] || r.kind, n(r.active), n(r.pay), n(r.cancel)])
-        .concat([[b('합계'), b(n(sumOf(rows, 'active'))), b(n(sumOf(rows, 'pay'))), b(n(sumOf(rows, 'cancel')))]]);
+      head = ['상품', '현재 구독자'];
+      body = rows.map((r) => [REV_KIND_LABELS[r.kind] || r.kind, n(r.active)])
+        .concat([[b('합계'), b(n(sumOf(rows, 'active')))]]);
     } else if (key === 'box') {
       const rows = _revData.peakbox_packs || [];
       head = ['묶음', '건수', '구매자', '재구매자'];
@@ -1794,6 +1854,12 @@
     // 매출이 없던 달도 0으로 채워 시간축이 건너뛰지 않게
     const rows = _revHistoryRows();
     const won = (v) => '₩' + Math.round(Number(v || 0)).toLocaleString();
+    document.querySelectorAll('#rev-basis button').forEach((b) => b.classList.toggle('active', b.dataset.basis === _revBasis));
+    if (_revBasis === 'mrr') { buildMrrHistoryChart(rows, won); return; }
+    document.getElementById('rev-hist-meta').textContent = '월별 실제 매출 · 수수료 제외 · 연간 구독은 결제한 달에 전액';
+    document.getElementById('rev-cum-label').textContent = '누적 매출';
+    document.getElementById('rev-hist-legend').innerHTML = _revLegend([['구독', dbCssVar('--blue')], ['피크상자', '#7B52CC'], ['광고', '#2E9E72'], ['누적 매출', dbCssVar('--text-primary')]]);
+    document.getElementById('rev-hist-note').textContent = '11/27까지 RevenueCat 기록 · 광고 USD×1,400원';
     let cum = 0;
     const cumArr = rows.map((r) => (cum += Number(r.subs) + Number(r.peakbox) + Number(r.ads)));
     const sumOf = (k) => rows.reduce((t, r) => t + Number(r[k] || 0), 0);
@@ -1827,6 +1893,41 @@
           x: { stacked: true, grid: { display: false } },
           y: { stacked: true, beginAtZero: true, grid: { color: dbChartGridColor() }, ticks: { callback: (v) => '₩' + Number(v).toLocaleString() }, title: { display: true, text: '월 매출' } },
           yCum: { position: 'right', beginAtZero: true, grid: { drawOnChartArea: false }, ticks: { callback: (v) => '₩' + Number(v).toLocaleString() }, title: { display: true, text: '누적' } },
+        },
+      },
+    });
+  }
+
+  // MRR 이력 — 월말 구독자 × 단가. 월간·연간을 쌓은 막대 하나(누적선 없음: MRR은 더해 가는 값이 아님)
+  function buildMrrHistoryChart(rows, won) {
+    const has = rows.filter((r) => r.mrr_monthly_n != null);
+    const last = has[has.length - 1];
+    document.getElementById('rev-hist-meta').textContent = '월말 구독자 × 월 4,900원 · 연 35,000원÷12 · 수수료 제외';
+    document.getElementById('rev-cum-label').textContent = '현재 MRR';
+    document.getElementById('rev-cum-total').textContent = last ? won(_revMrr(last)) : '--';
+    document.getElementById('rev-cum-sub').textContent = last
+      ? `월간 ${last.mrr_monthly_n.toLocaleString()}명 · 연간 ${(last.mrr_yearly_n || 0).toLocaleString()}명` : '구독자 기록 없음';
+    document.getElementById('rev-hist-legend').innerHTML = _revLegend([['월간 구독', dbCssVar('--blue')], ['연간 구독 (÷12)', '#2E9E72']]);
+    document.getElementById('rev-hist-note').textContent = '피크상자·광고는 반복 매출이 아니라 제외';
+    if (chartRevenueHistory) chartRevenueHistory.destroy();
+    chartRevenueHistory = new Chart(document.getElementById('canvas-revenue-history'), {
+      type: 'bar',
+      data: {
+        labels: rows.map((r) => r.m),
+        datasets: [
+          { label: '월간 구독', data: rows.map((r) => (r.mrr_monthly_n == null ? null : r.mrr_monthly_n * MRR_PRICE.monthly)), backgroundColor: dbCssVar('--blue'), stack: 'm' },
+          { label: '연간 구독 (÷12)', data: rows.map((r) => (r.mrr_monthly_n == null ? null : (r.mrr_yearly_n || 0) * MRR_PRICE.yearly)), backgroundColor: '#2E9E72', stack: 'm' },
+        ],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        animation: false,
+        interaction: { mode: 'index', intersect: false },
+        plugins: { legend: { display: false }, tooltip: { callbacks: { label: (item) => `${item.dataset.label}: ${won(item.parsed.y)}` } } },
+        scales: {
+          x: { stacked: true, grid: { display: false } },
+          y: { stacked: true, beginAtZero: true, grid: { color: dbChartGridColor() }, ticks: { callback: (v) => '₩' + Number(v).toLocaleString() }, title: { display: true, text: 'MRR' } },
         },
       },
     });
@@ -1878,6 +1979,10 @@
     if (_revMonthIdx === n - 1) _revMonthIdx = null; // 최신 달로 돌아오면 다음 갱신 때도 최신 달 유지
     renderRevMonth();
   });
+  document.querySelectorAll('#rev-basis button').forEach((b) => b.addEventListener('click', () => {
+    _revBasis = b.dataset.basis;
+    if (_revData) { buildRevenueHistoryChart(); renderRevMonth(); }
+  }));
   document.querySelectorAll('[data-rev-unit]').forEach((g) => g.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
     _revUnits[g.dataset.revUnit] = b.dataset.unit;
     if (_revData) buildRevCountChart(g.dataset.revUnit);
