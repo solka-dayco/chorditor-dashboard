@@ -26,13 +26,13 @@
     --brand: #1a1a1a;
 
     /* 모바일(360~480px) 그리드 — style.css :root 기본값과 동일 */
-    --grid-margin: 20px;
-    --grid-gutter: 16px;
+    --grid-margin: 12px;
+    --grid-gutter: 12px;
     --grid-cols: 6;
     --grid-container-max: 100%;
 
     /* 카드 스타일1: 테두리없음, 그림자 y2px/blur16px 진한검정 */
-    --db-card-shadow: 0 2px 16px rgba(0, 0, 0, 0.2);
+    --db-card-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
 
     /* Chart.js에 JS로 넘겨줄 값 — CSS를 단일 소스로 삼고 JS는 getComputedStyle로만 읽음 */
     --chart-grid: rgba(0, 0, 0, 0.08);
@@ -62,7 +62,7 @@
     --accent: #FF6B5E;
     --blue: #6C93FF;
     --brand: #FFFFFF;
-    --db-card-shadow: 0 2px 16px rgba(0, 0, 0, 0.5);
+    --db-card-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
     --chart-grid: rgba(255, 255, 255, 0.18);
   }
   .db-theme-toggle {
@@ -91,16 +91,6 @@
     padding: var(--grid-margin);
   }
 
-  .db-header {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: var(--space-2, 8px);
-    margin-bottom: 24px;
-  }
-  .db-title { font-size: 20px; font-weight: 700; margin: 0; }
-  .db-updated { font-size: 13px; color: var(--text-muted); }
 
   /* ── 좌측 패널 — 1080px~ 고정, 그 아래는 상단바 햄버거로 여닫는 서랍 ── */
   :root { --db-side-w: 232px; --db-topbar-h: 56px; }
@@ -143,12 +133,11 @@
   }
   .db-side-open .db-scrim { opacity: 1; pointer-events: auto; }
   .db-side-brand { display: none; font-size: 16px; font-weight: 700; margin: 4px 12px 20px; }
-  .db-side-group { font-size: 12px; color: var(--text-muted); margin: 0 12px 6px; }
-  .db-side-group ~ .db-side-group { margin-top: 20px; }
+  .db-side-group { font-size: 12px; color: var(--text-muted); margin: 20px 12px 6px; }
   .db-side a {
     display: flex; align-items: center; gap: 12px; flex-shrink: 0;
     height: 40px; padding: 0 12px;
-    border-radius: 8px;
+    border-radius: 6px;
     font-size: 14px; color: var(--text-secondary); text-decoration: none;
   }
   .db-side a svg { width: 18px; height: 18px; flex-shrink: 0; }
@@ -158,9 +147,9 @@
     margin-top: auto; padding-top: 16px;
     display: flex; align-items: center; justify-content: space-between; flex-shrink: 0;
   }
-  #db-stat, #chart-trend, #chart-revenue, #chart-paywall, #sec-users {
-    scroll-margin-top: calc(var(--db-topbar-h) + 16px);
-  }
+  /* 패널에서 고른 항목만 표시 — .db-chart-box의 display:flex보다 우선해야 해서 !important */
+  .db-grid > [hidden] { display: none !important; }
+  .db-grid > .db-section-head { margin-top: 0; }
   @media (min-width: 1080px) {
     body { padding-left: var(--db-side-w); }
     .db-topbar, .db-scrim { display: none; }
@@ -168,7 +157,6 @@
     .db-side-brand { display: block; }
     .db-side-open { overflow: visible; }
     .grid-overlay { left: var(--db-side-w); }
-    #db-stat, #chart-trend, #chart-revenue, #chart-paywall, #sec-users { scroll-margin-top: 16px; }
   }
 
   /* 그리드 — 브레이크포인트별 --grid-cols 그대로 씀 */
@@ -181,8 +169,8 @@
   .db-card {
     background: var(--surface);
     box-shadow: var(--db-card-shadow);
-    border-radius: 16px;
-    padding: 20px;
+    border-radius: 8px;
+    padding: 16px;
     min-height: 96px;
   }
   .db-card-label { font-size: 13px; color: var(--text-secondary); margin: 0 0 8px; text-align: left; }
@@ -210,28 +198,35 @@
   .db-card-delta--up   { color: #2E9E72; } /* --icon-green */
   .db-card-delta--down { color: var(--accent); }
 
-  /* 통계카드: 4개 지표를 카드 하나로 묶음, 전체폭 */
-  .db-card--stat {
-    grid-column: span var(--grid-cols);
-    min-height: 0;
-  }
+  /* 요약 — 카드 1장 안에 6칸(모바일 2열, 1080px~ 3열). 선 없이 간격으로만 구분 —
+     갱신 시각이 옆 칸 것처럼 보이지 않게 가로 간격을 넓게 */
   .db-stat-grid {
+    grid-column: span var(--grid-cols);
     display: grid;
-    grid-template-columns: repeat(2, 1fr); /* 모바일 2열 */
-    gap: 20px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px 48px;
   }
-  .db-stat-item { padding-right: 20px; }
-
-  @media (min-width: 1600px) {
-    .db-stat-grid { grid-template-columns: repeat(4, 1fr); } /* 데스크탑 4열 */
+  .db-card-head { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 8px; }
+  .db-card-time { margin-left: auto; margin-bottom: 8px; font-size: 12px; color: var(--text-muted); white-space: nowrap; }
+  .db-card-time--stale { color: var(--accent); }
+  /* 좁은 폰(400px 이하): 긴 라벨 칸만 줄이 밀리지 않게, 모든 칸이 똑같이 시각을 라벨 아래에 둠 */
+  @media (max-width: 400px) {
+    .db-card-head { flex-direction: column; align-items: flex-start; }
+    .db-card-head .db-card-label { margin-bottom: 2px; }
+    .db-card-time { margin-left: 0; }
+  }
+  .db-card-sub { font-size: 13px; color: var(--text-muted); margin: 4px 0 0; min-height: 1.2em; }
+  @media (max-width: 480px) {
+    .db-stat-grid { gap: 20px 24px; }
+    .db-stat-grid .db-card-value { font-size: 24px; }
   }
 
   .db-chart-box {
     grid-column: span var(--grid-cols); /* 모바일: 전체폭(6/6) */
     background: var(--surface);
     box-shadow: var(--db-card-shadow);
-    border-radius: 16px;
-    padding: 20px;
+    border-radius: 8px;
+    padding: 16px;
     display: flex;
     flex-direction: column;
   }
@@ -253,7 +248,7 @@
     color: var(--text-primary);
     background: var(--gray-light);
     border: none;
-    border-radius: 8px;
+    border-radius: 6px;
     padding: 6px 10px;
   }
 
@@ -305,7 +300,8 @@
     bottom: calc(100% + 8px);
     background: var(--surface);
     box-shadow: var(--db-card-shadow);
-    border-radius: 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
     padding: 10px;
     z-index: 10;
     min-width: 140px;
@@ -401,10 +397,6 @@
   @media (min-width: 1080px) { .db-rev-hist-body { height: 340px; } }
   .db-rev-kpi-value { font-size: 32px; font-weight: 700; margin: 0; letter-spacing: -0.02em; }
   .db-rev-kpi-sub { font-size: 13px; color: var(--text-secondary); margin: 6px 0 0; line-height: 1.5; }
-  /* 원본 전용: 건수 카드 3개 — 1280px~ 한 줄, 그 아래는 전체폭. 차트 높이 */
-  .db-chart-box.db-rev-count { grid-column: span var(--grid-cols); }
-  @media (min-width: 1280px) { .db-chart-box.db-rev-count { grid-column: span 4; } }
-  @media (min-width: 1080px) { .db-rev-scroll { aspect-ratio: auto; height: 300px; max-height: none; } }
 
   /* ── 유저 구성 섹션 ── */
   .db-section-head {
@@ -453,7 +445,7 @@
   }
   .db-quad-cell {
     background: var(--gray-light);
-    border-radius: 12px;
+    border-radius: 6px;
     padding: 16px;
     display: flex;
     flex-direction: column;
@@ -461,10 +453,68 @@
     gap: 4px;
     min-height: 96px;
   }
-  .db-quad-name { font-size: 13px; color: var(--text-secondary); margin: 0; }
+  .db-quad-name { font-size: 14px; font-weight: 600; color: var(--text-primary); margin: 0 0 4px; }
   .db-quad-value { font-size: 24px; font-weight: 700; margin: 0; }
   .db-quad-pct { font-size: 13px; color: var(--text-muted); margin: 0; }
   .db-quad-foot { font-size: 12px; color: var(--text-muted); margin: 12px 0 0; }
+
+  /* 유저 탭 — 원래 차트 모양(도넛·막대·4칸)에 세 집단을 겹쳐 비교 */
+  .db-seg { margin-top: 12px; display: flex; flex-direction: column; gap: 12px; flex: 1; }
+  .db-seg-legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 12px; color: var(--text-secondary); }
+  .db-seg-legend i, .db-quad-row i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 6px; }
+  .db-seg-below { margin-top: auto; padding-top: 16px; display: flex; flex-direction: column; gap: 8px; }
+  .db-seg-below .db-quad-foot { margin: 0; text-align: right; } /* 제외 안내는 보조 정보라 우측 */
+  .db-seg-legend--center { justify-content: center; } /* 도넛은 차트·범례 모두 가운데 */
+  /* 상단 4개: 제목과 띄우고, 차트는 제목과 범례 사이 남는 공간의 세로 가운데 */
+  .db-seg[data-groups="period"] { margin-top: 16px; }
+  .db-seg[data-groups="period"] > :first-child { margin-block: auto; }
+  .db-seg[data-groups="period"] > .db-seg-below { margin-top: 0; }
+  .db-chart-n { font-size: 12px; color: var(--text-muted); white-space: nowrap; }
+  .db-seg-legend small { color: var(--text-muted); margin-left: 4px; font-size: 12px; }
+  .db-seg-chart { position: relative; height: 240px; }
+  /* 산점도: 정사각형보다 가로로 살짝 넓게(5:4), 카드 폭 가득 */
+  .db-seg-chart--square { height: auto; aspect-ratio: 5 / 4; width: 100%; }
+  /* 산점도 옆 세로 묶음: 페르소나 → 레벨 → 정답률 */
+  /* 카드 하나 안에 3개를 위아래로 — 선 없이 간격으로만 구분 */
+  .db-stack-col { grid-column: span var(--grid-cols); gap: 28px; min-width: 0; }
+  .db-stack-sec { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+  .db-stack-title { font-size: 14px; font-weight: 600; margin: 0; }
+  .db-stack-col .db-seg-chart { height: 180px !important; }
+  .db-placeholder { height: 180px; margin-top: 12px; display: flex; align-items: center; justify-content: center;
+    border: 1px dashed var(--border); border-radius: 6px; font-size: 13px; color: var(--text-muted); text-align: center; padding: 0 16px; }
+  @media (min-width: 1080px) {
+    /* 산점도 7 : 오른쪽 묶음 5 — 뒤쪽 .db-chart-box(span 6)보다 우선하도록 클래스 2개로 */
+    .db-chart-box.db-chart-box--scatter { grid-column: span 7; }
+    .db-chart-box.db-stack-col { grid-column: span 5; }
+  }
+  .db-view-updated { margin: 0 0 12px; font-size: 12px; color: var(--text-muted); }
+  .db-seg-stack-n { margin: 0; font-size: 12px; color: var(--text-secondary); }
+  /* 옆 차트(높이 240px)와 같은 높이 영역 안에서 막대를 세로 가운데 */
+  .db-seg-stack-area { height: 240px; display: flex; flex-direction: column; justify-content: center; gap: 8px; }
+  .db-seg-stack { display: flex; height: 56px; border-radius: 4px; overflow: hidden; background: var(--gray-light); }
+  .db-seg-stack > div { display: flex; align-items: center; justify-content: center; min-width: 0; overflow: hidden;
+    font-size: 12px; font-weight: 600; color: #fff; white-space: nowrap; }
+  .db-seg-donuts { display: grid; gap: 8px; }
+  .db-seg-donut p { margin: 0 0 4px; font-size: 12px; color: var(--text-secondary); text-align: center; }
+  .db-seg-donut .db-seg-chart { height: 160px; }
+  .db-seg-donuts--one .db-seg-chart { height: 240px; }
+  /* 칸 안 3줄 — 이름·값·차이를 붙여서(칸이 넓어도 값이 오른쪽 끝으로 멀어지지 않게) */
+  .db-quad-row4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  @media (max-width: 480px) { .db-quad-row4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .db-quad-cell--sm { min-height: 0; padding: 12px; gap: 2px; }
+  .db-quad-cell--sm .db-quad-name { font-size: 12px; font-weight: 400; color: var(--text-secondary); margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .db-quad-cell--sm .db-quad-name i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 6px; }
+  .db-quad-cell--sm .db-quad-value { font-size: 20px; }
+  .db-seg[data-layout="row"] { flex: 0 0 auto; }
+  .db-seg[data-layout="row"] .db-quad-foot { margin-top: 8px; }
+  .db-quad-row { display: grid; grid-template-columns: 84px 52px 56px; align-items: baseline; margin: 0; font-size: 12px; color: var(--text-secondary); }
+  .db-quad-row b { text-align: right; }
+  .db-quad-row b { font-weight: 600; color: var(--text-primary); white-space: nowrap; }
+  .db-quad-row .db-seg-diff { min-width: 0; }
+  .db-seg-diff { display: inline-block; min-width: 52px; text-align: right; font-size: 11px; font-weight: 400; color: var(--text-muted); }
+  .db-seg-diff--up { color: #2E9E72; }
+  .db-seg-diff--down { color: var(--accent); }
+  .db-grid > .db-section-head ~ .db-section-head { margin-top: 12px; }
 
   /* 그리드 오버레이 — G키로 토글, 컬럼 정렬 디버그용 */
   .grid-overlay {
@@ -485,6 +535,46 @@
     background: rgba(79, 124, 255, 0.12);
     outline: 1px solid rgba(79, 124, 255, 0.4);
   }
+  /* ── 패널 옆 영역 꽉 채우기(1080px~) — 폭 제한 없음, 2열, 차트는 높이 고정. 앞의 1600px 규칙보다 뒤에 둬야 이김 ── */
+  @media (min-width: 1080px) {
+    :root { --grid-margin: 12px; --grid-gutter: 12px; --grid-cols: 12; --grid-container-max: 100%; }
+    .db-stat-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .db-chart-box { grid-column: span 6; }
+    .db-chart-box--full { grid-column: span 12; }
+    .db-chart-box--third { grid-column: span 12; }
+    .db-chart-box--quarter { grid-column: span 6; }
+    .db-chart-box--half { grid-column: span 6; }
+    .db-chart-box--two-thirds { grid-column: span 12; }
+    .db-chart-body, .db-chart-body--wide { aspect-ratio: auto; height: 340px; }
+    .db-chart-body--wide { height: 420px; }
+    .db-rev-scroll { aspect-ratio: auto; height: 300px; max-height: none; }
+  }
+  @media (min-width: 1280px) {
+    .db-chart-box--third { grid-column: span 4; }
+    .db-chart-box--quarter { grid-column: span 3; } /* 1280px~ 한 줄에 4개 */
+    .db-chart-box--two-thirds { grid-column: span 8; }
+  }
+
+  /* ── 원본 전용(목업에 없는 구조) ── */
+  .db-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--space-2, 8px);
+    margin-bottom: 24px;
+  }
+  .db-title { font-size: 20px; font-weight: 700; margin: 0; }
+  .db-updated { font-size: 13px; color: var(--text-muted); }
+  #db-stat, #chart-trend, #chart-revenue, #chart-paywall, #sec-users {
+    scroll-margin-top: calc(var(--db-topbar-h) + 16px);
+  }
+  @media (min-width: 1080px) {
+    #db-stat, #chart-trend, #chart-revenue, #chart-paywall, #sec-users { scroll-margin-top: 16px; }
+  }
+  /* 건수 카드 3개 — 1280px~ 한 줄, 그 아래는 전체폭 */
+  .db-chart-box.db-rev-count { grid-column: span var(--grid-cols); }
+  @media (min-width: 1280px) { .db-chart-box.db-rev-count { grid-column: span 4; } }
 </style>
 <style>
   /* ── 관리자 로그인 게이트 ── */
@@ -558,34 +648,86 @@
   </div>
 
   <div class="db-grid">
-    <div class="db-card db-card--stat" id="db-stat">
-      <div class="db-stat-grid">
-        <div class="db-stat-item">
-          <p class="db-card-label">DAU (지난 24시간)</p>
-          <p class="db-card-value" id="stat-dau">--</p>
-          <p class="db-card-delta" id="delta-dau">--</p>
+    <div class="db-card db-stat-grid" id="db-stat">
+      <div class="db-stat-item">
+        <div class="db-card-head">
+          <p class="db-card-label">신규 가입자 (최근 7일)</p>
+          <span class="db-card-time" id="time-signups"></span>
         </div>
-        <div class="db-stat-item">
-          <p class="db-card-label">WAU (지난 7일)</p>
-          <p class="db-card-value" id="stat-wau">--</p>
-          <p class="db-card-delta" id="delta-wau">--</p>
+        <p class="db-card-value" id="stat-signups">--</p>
+        <p class="db-card-sub" id="sub-signups"></p>
+        <p class="db-card-delta" id="delta-signups"></p>
+      </div>
+      <div class="db-stat-item">
+        <div class="db-card-head">
+          <p class="db-card-label">WAU (최근 7일)</p>
+          <span class="db-card-time" id="time-wau"></span>
         </div>
-        <div class="db-stat-item">
-          <p class="db-card-label">MAU (지난 30일)</p>
-          <p class="db-card-value" id="stat-mau">--</p>
-          <p class="db-card-delta" id="delta-mau">--</p>
+        <p class="db-card-value" id="stat-wau">--</p>
+        <p class="db-card-sub" id="sub-wau"></p>
+        <p class="db-card-delta" id="delta-wau"></p>
+      </div>
+      <div class="db-stat-item">
+        <div class="db-card-head">
+          <p class="db-card-label">D7 롤링 리텐션</p>
+          <span class="db-card-time" id="time-d7"></span>
         </div>
-        <div class="db-stat-item">
-          <p class="db-card-label">신규가입 (오늘)</p>
-          <p class="db-card-value" id="stat-signups">--</p>
-          <p class="db-card-delta" id="delta-signups">--</p>
+        <p class="db-card-value" id="stat-d7">--</p>
+        <p class="db-card-sub" id="sub-d7"></p>
+        <p class="db-card-delta" id="delta-d7"></p>
+      </div>
+      <div class="db-stat-item">
+        <div class="db-card-head">
+          <p class="db-card-label">WAU/MAU</p>
+          <span class="db-card-time" id="time-stick"></span>
         </div>
+        <p class="db-card-value" id="stat-stick">--</p>
+        <p class="db-card-sub" id="sub-stick"></p>
+        <p class="db-card-delta" id="delta-stick"></p>
+      </div>
+      <div class="db-stat-item">
+        <div class="db-card-head">
+          <p class="db-card-label">구독자 (현재)</p>
+          <span class="db-card-time" id="time-subs"></span>
+        </div>
+        <p class="db-card-value" id="stat-subs">--</p>
+        <p class="db-card-sub" id="sub-subs"></p>
+        <p class="db-card-delta" id="delta-subs"></p>
+      </div>
+      <div class="db-stat-item">
+        <div class="db-card-head">
+          <p class="db-card-label">이번 달 매출</p>
+          <span class="db-card-time" id="time-revenue"></span>
+        </div>
+        <p class="db-card-value" id="stat-revenue">--</p>
+        <p class="db-card-sub" id="sub-revenue"></p>
+        <p class="db-card-delta" id="delta-revenue"></p>
       </div>
     </div>
 
-    <div class="db-chart-box" id="chart-trend">
+    <div class="db-chart-box db-chart-box--third" id="chart-secondary">
       <div class="db-chart-header">
-        <h2 class="db-chart-title">활성 유저 수</h2>
+        <h2 class="db-chart-title">가입자</h2>
+        <select class="db-chart-select" id="range-signups">
+          <option value="all">전체</option>
+          <option value="7">7일</option>
+          <option value="30">30일</option>
+          <option value="180">6개월</option>
+        </select>
+      </div>
+      <div class="db-chart-body"><canvas id="canvas-signups"></canvas></div>
+      <div class="db-chart-legend-row">
+        <div class="db-chart-legend" id="legend-signups"></div>
+        <button class="db-legend-toggle-btn" data-menu-target="menu-signups">지표 선택</button>
+        <div class="db-legend-menu" id="menu-signups">
+          <label><input type="checkbox" value="signups" checked>신규가입</label>
+          <label><input type="checkbox" value="cumulative" checked>누적가입</label>
+        </div>
+      </div>
+    </div>
+    <div class="db-chart-box db-chart-box--third" id="chart-trend">
+      <div class="db-chart-header">
+        <h2 class="db-chart-title">활성 유저</h2>
         <select class="db-chart-select" id="range-active">
           <option value="all">전체</option>
           <option value="7">7일</option>
@@ -601,29 +743,28 @@
           <label><input type="checkbox" value="dau" checked>DAU</label>
           <label><input type="checkbox" value="wau" checked>WAU</label>
           <label><input type="checkbox" value="mau" checked>MAU</label>
-          <label><input type="checkbox" value="dau_wau">DAU/WAU</label>
-          <label><input type="checkbox" value="dau_mau">DAU/MAU</label>
-          <label><input type="checkbox" value="wau_mau">WAU/MAU</label>
         </div>
       </div>
     </div>
-    <div class="db-chart-box" id="chart-secondary">
+
+    <div class="db-chart-box db-chart-box--third" id="chart-stick">
       <div class="db-chart-header">
-        <h2 class="db-chart-title">신규 유저 수</h2>
-        <select class="db-chart-select" id="range-signups">
+        <h2 class="db-chart-title">스티키니스</h2>
+        <select class="db-chart-select" id="range-stick">
           <option value="all">전체</option>
           <option value="7">7일</option>
           <option value="30">30일</option>
           <option value="180">6개월</option>
         </select>
       </div>
-      <div class="db-chart-body"><canvas id="canvas-signups"></canvas></div>
+      <div class="db-chart-body"><canvas id="canvas-stick"></canvas></div>
       <div class="db-chart-legend-row">
-        <div class="db-chart-legend" id="legend-signups"></div>
-        <button class="db-legend-toggle-btn" data-menu-target="menu-signups">지표 선택</button>
-        <div class="db-legend-menu" id="menu-signups">
-          <label><input type="checkbox" value="signups" checked>신규가입</label>
-          <label><input type="checkbox" value="cumulative" checked>누적가입</label>
+        <div class="db-chart-legend" id="legend-stick"></div>
+        <button class="db-legend-toggle-btn" data-menu-target="menu-stick">지표 선택</button>
+        <div class="db-legend-menu" id="menu-stick">
+          <label><input type="checkbox" value="dau_wau" checked>DAU/WAU</label>
+          <label><input type="checkbox" value="dau_mau" checked>DAU/MAU</label>
+          <label><input type="checkbox" value="wau_mau" checked>WAU/MAU</label>
         </div>
       </div>
     </div>
@@ -933,13 +1074,14 @@
   // supabase-js는 인증(세션 발급·자동 갱신)에만 쓰고, 조회는 기존대로 raw fetch를 유지한다.
   const sbAuth = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-  function formatDelta(today, prev) {
+  function formatDelta(today, prev, unit = '명') {
     if (prev == null || today == null) return { text: '--', dir: null };
     const diff = today - prev;
     const pct = prev === 0 ? (diff === 0 ? 0 : 100) : (diff / prev) * 100;
     const sign = diff > 0 ? '+' : diff < 0 ? '' : '±';
     const dir = diff > 0 ? 'up' : diff < 0 ? 'down' : null;
-    return { text: `${sign}${diff}명 (${sign}${pct.toFixed(1)}%)`, dir };
+    if (unit === '%p') return { text: `${sign}${diff.toFixed(1)}%p`, dir }; // 비율 지표는 차이만
+    return { text: `${sign}${diff.toLocaleString()}${unit} (${sign}${pct.toFixed(1)}%)`, dir };
   }
 
   // 값 바뀔 때 아래→위로 슬라이드 애니메이션(오도미터 스타일)
@@ -1005,22 +1147,58 @@
 
   function applyStats() {
     const today = historyRows[historyRows.length - 1] || {};
-    const prev = historyRows[historyRows.length - 2] || {};
+    const week = historyRows[historyRows.length - 8] || {}; // 7일 전
+    const num = (v) => (v == null ? '--' : v.toLocaleString());
+    const s = _summary || {};                             // D7·구독자·이번 달 매출 — rpc/dashboard_summary
+    const md = (ymd) => (ymd ? `${Number(ymd.slice(5, 7))}/${Number(ymd.slice(8, 10))}` : '');
+    const extra = {
+      d7: s.d7?.rate ?? null, d7Prev: s.d7?.prev_rate ?? null,
+      d7Cohort: s.d7?.cohort_from ? `${md(s.d7.cohort_from)}~${md(s.d7.cohort_to)} 가입 ${num(s.d7.cohort_n)}명` : '',
+      subsMonthly: s.subs?.monthly ?? null, subsYearly: s.subs?.yearly ?? null, subsPrev: s.subs?.prev_total ?? null,
+      revenue: s.revenue?.won ?? null,
+      at: { d7: s.d7?.at, subs: s.subs?.at, revenue: s.revenue?.at },
+    };
+    const sumSignups = (rows) => (rows.length ? rows.reduce((a, r) => a + (r.signups || 0), 0) : null);
+    const stick = (r) => (r.mau ? (r.wau / r.mau) * 100 : null);
+    const pct = (v) => (v == null ? null : v.toFixed(1) + '%');
+    const sub = (key, text) => { document.getElementById(`sub-${key}`).textContent = text; };
 
-    setStat('dau', today.dau, formatDelta(today.dau, prev.dau));
-    setStat('wau', today.wau, formatDelta(today.wau, prev.wau));
-    setStat('mau', today.mau, formatDelta(today.mau, prev.mau));
-    setStat('signups', today.signups, formatDelta(today.signups, prev.signups));
+    const signups = sumSignups(historyRows.slice(-7));
+    setStat('signups', signups, formatDelta(signups, sumSignups(historyRows.slice(-14, -7))));
+    sub('signups', `오늘 ${num(today.signups)}명`);
 
+    setStat('wau', today.wau, formatDelta(today.wau, week.wau));
+    sub('wau', `DAU ${num(today.dau)} · MAU ${num(today.mau)}`);
+
+    setStat('d7', pct(extra.d7), formatDelta(extra.d7, extra.d7Prev, '%p'));
+    sub('d7', extra.d7Cohort || '');
+
+    setStat('stick', pct(stick(today)), formatDelta(stick(today), stick(week), '%p'));
+
+    const subsTotal = extra.subsMonthly == null ? null : extra.subsMonthly + extra.subsYearly;
+    setStat('subs', subsTotal, formatDelta(subsTotal, extra.subsPrev));
+    sub('subs', subsTotal == null ? '' : `월간 ${num(extra.subsMonthly)} · 연간 ${num(extra.subsYearly)}`);
+
+    setStat('revenue', extra.revenue == null ? null : '₩' + extra.revenue.toLocaleString(), { text: '', dir: null });
+
+    // 카드별 갱신 시각. 따로 받은 값이 없으면 집계 행의 updated_at
+    Object.keys(STALE_MIN).forEach((key) => setCardTime(key, (extra.at && extra.at[key]) || today.updated_at));
     if (today.updated_at) {
       const t = new Date(today.updated_at);
-      const yyyy = t.getFullYear();
-      const mo = String(t.getMonth() + 1).padStart(2, '0');
-      const dd = String(t.getDate()).padStart(2, '0');
-      const hh = String(t.getHours()).padStart(2, '0');
-      const mi = String(t.getMinutes()).padStart(2, '0');
-      document.getElementById('db-updated').textContent = `마지막 갱신: ${yyyy}-${mo}-${dd} ${hh}:${mi}`;
+      const p2 = (v) => String(v).padStart(2, '0');
+      document.getElementById('db-updated').textContent =
+        `마지막 갱신: ${t.getFullYear()}-${p2(t.getMonth() + 1)}-${p2(t.getDate())} ${p2(t.getHours())}:${p2(t.getMinutes())}`;
     }
+  }
+
+  // 정해진 갱신 주기를 크게 넘기면(분) 빨간색: 신규 5분·D7 하루·나머지 1시간 주기
+  const STALE_MIN = { signups: 15, wau: 180, d7: 2160, stick: 180, subs: 180, revenue: 180 };
+  function setCardTime(key, at) {
+    const el = document.getElementById(`time-${key}`);
+    const min = at ? Math.max(0, Math.floor((Date.now() - new Date(at).getTime()) / 60000)) : null;
+    el.textContent = min == null ? '' : min < 1 ? '방금' : min < 60 ? `${min}분 전`
+      : min < 1440 ? `${Math.floor(min / 60)}시간 전` : `${Math.floor(min / 1440)}일 전`;
+    el.classList.toggle('db-card-time--stale', min != null && min > STALE_MIN[key]);
   }
 
   function rowsInRange(rangeVal) {
@@ -1069,10 +1247,10 @@
   };
   Chart.register(crosshairPlugin);
 
-  function renderActiveLegend() {
-    const checked = new Set(Array.from(document.querySelectorAll('#menu-active input:checked')).map((el) => el.value));
-    const legend = document.getElementById('legend-active');
-    legend.innerHTML = Object.entries(SERIES_META).map(([key, meta]) => {
+  function renderSeriesLegend(name, axis) {
+    const checked = new Set(Array.from(document.querySelectorAll(`#menu-${name} input:checked`)).map((el) => el.value));
+    const legend = document.getElementById(`legend-${name}`);
+    legend.innerHTML = Object.entries(SERIES_META).filter(([, meta]) => meta.axis === axis).map(([key, meta]) => {
       const on = checked.has(key);
       const dotColor = on ? meta.color : 'var(--border)';
       return `<span class="db-legend-item${on ? '' : ' db-legend-item--off'}">` +
@@ -1080,13 +1258,19 @@
     }).join('');
   }
 
-  let chartActive, chartSignups;
+  let chartSignups;
+  const seriesCharts = {};
 
-  function buildActiveChart() {
-    renderActiveLegend();
-    const rangeVal = document.getElementById('range-active').value;
+  function buildActiveChart() { // 활성 유저 + 스티키니스
+    buildSeriesChart('active', 'count');
+    buildSeriesChart('stick', 'pct');
+  }
+
+  function buildSeriesChart(name, axis) {
+    renderSeriesLegend(name, axis);
+    const rangeVal = document.getElementById(`range-${name}`).value;
     const rows = rowsInRange(rangeVal);
-    const checked = Array.from(document.querySelectorAll('#menu-active input:checked')).map((el) => el.value);
+    const checked = Array.from(document.querySelectorAll(`#menu-${name} input:checked`)).map((el) => el.value);
 
     const datasets = checked.map((key) => ({
       label: SERIES_META[key].label,
@@ -1102,9 +1286,9 @@
     const hasCount = checked.some((k) => SERIES_META[k].axis === 'count');
     const hasPct = checked.some((k) => SERIES_META[k].axis === 'pct');
 
-    const ctx = document.getElementById('canvas-active');
-    if (chartActive) chartActive.destroy();
-    chartActive = new Chart(ctx, {
+    const ctx = document.getElementById(`canvas-${name}`);
+    if (seriesCharts[name]) seriesCharts[name].destroy();
+    seriesCharts[name] = new Chart(ctx, {
       type: 'line',
       data: { labels: rows.map((r) => r.day), datasets },
       options: {
@@ -1225,10 +1409,26 @@
   });
 
   document.getElementById('range-active').addEventListener('change', buildActiveChart);
+  document.getElementById('range-stick').addEventListener('change', buildActiveChart);
   document.getElementById('range-signups').addEventListener('change', buildSignupsChart);
-  document.querySelectorAll('#menu-active input[type=checkbox]').forEach((cb) => {
+  document.querySelectorAll('#menu-active input[type=checkbox], #menu-stick input[type=checkbox]').forEach((cb) => {
     cb.addEventListener('change', buildActiveChart);
   });
+
+  // 요약 카드 중 D7·구독자·이번 달 매출 (rpc/dashboard_summary)
+  let _summary = null;
+  async function loadSummary() {
+    const { data: { session } } = await sbAuth.auth.getSession();
+    if (!session) return;
+    const resp = await fetch(`${SUPABASE_URL}/rest/v1/rpc/dashboard_summary`, {
+      method: 'POST',
+      headers: { 'apikey': SUPABASE_ANON_KEY, 'Authorization': `Bearer ${session.access_token}`, 'Content-Type': 'application/json' },
+      body: '{}',
+    });
+    if (!resp.ok) return; // 실패하면 해당 카드는 '--' 그대로(다른 카드는 영향 없음)
+    _summary = await resp.json();
+    if (historyRows.length) applyStats();
+  }
 
   async function loadDashboard() {
     // getSession()이 만료 임박 토큰을 알아서 갱신해준다 — 1분 폴링이 조용히 401로 죽는 걸 막음
@@ -1249,7 +1449,11 @@
       return;
     }
     if (!resp.ok) {
-      document.getElementById('db-updated').textContent = '마지막 갱신: 실패';
+      Object.keys(STALE_MIN).forEach((key) => {
+        const el = document.getElementById(`time-${key}`);
+        el.textContent = '갱신 실패';
+        el.classList.add('db-card-time--stale');
+      });
       return;
     }
     historyRows = await resp.json();
@@ -2027,12 +2231,13 @@
   function startDashboard() {
     gateEl.hidden = true;
     loadDashboard();
+    loadSummary();
     loadRevenue();
     loadPaywallPaths();
     loadUserSegments(); // 1분 폴링 대상 아님 — 성향 값은 30일마다 바뀜
     if (!pollTimer) {
       // 1분마다 재요청 — DB cron(5분)이랑 페이지 폴링 주기가 안 맞물려 생기는 오프셋을 줄임
-      pollTimer = setInterval(() => { loadDashboard(); loadRevenue(); }, 60 * 1000);
+      pollTimer = setInterval(() => { loadDashboard(); loadSummary(); loadRevenue(); }, 60 * 1000);
     }
   }
 
