@@ -74,7 +74,6 @@
     border-radius: 999px;
     padding: 6px 14px;
     cursor: pointer;
-    margin-left: auto;
   }
   .db-theme-toggle:hover { color: var(--text-primary); }
 
@@ -103,15 +102,74 @@
   .db-title { font-size: 20px; font-weight: 700; margin: 0; }
   .db-updated { font-size: 13px; color: var(--text-muted); }
 
-  .db-tabs { display: flex; gap: 16px; margin-bottom: 24px; }
-  .db-tabs a {
-    font-size: 14px;
-    color: var(--text-secondary);
-    text-decoration: none;
-    padding-bottom: 6px;
-    border-bottom: 2px solid transparent;
+  /* ── 좌측 패널 — 1080px~ 고정, 그 아래는 상단바 햄버거로 여닫는 서랍 ── */
+  :root { --db-side-w: 232px; --db-topbar-h: 56px; }
+  .db-topbar {
+    position: sticky; top: 0; z-index: 30;
+    height: var(--db-topbar-h);
+    display: flex; align-items: center; gap: 4px;
+    padding-inline: 8px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
   }
-  .db-tabs a.active { color: var(--text-primary); font-weight: 700; border-bottom-color: var(--text-primary); }
+  .db-burger {
+    width: 44px; height: 44px; padding: 0;
+    display: flex; align-items: center; justify-content: center;
+    background: none; border: 0; cursor: pointer; color: var(--text-primary);
+  }
+  .db-burger svg { width: 24px; height: 24px; }
+  .db-burger .db-burger-close, .db-side-open .db-burger .db-burger-open { display: none; }
+  .db-side-open .db-burger .db-burger-close { display: block; }
+  .db-topbar-title { font-size: 16px; font-weight: 700; }
+  .db-side {
+    position: fixed; top: var(--db-topbar-h); bottom: 0; left: 0; z-index: 41;
+    width: var(--db-side-w);
+    display: flex; flex-direction: column;
+    padding: 16px 12px;
+    overflow-y: auto;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    transform: translateX(-100%);
+    visibility: hidden;
+    transition: transform 0.25s ease, visibility 0s linear 0.25s;
+  }
+  .db-side-open .db-side { transform: none; visibility: visible; transition: transform 0.25s ease; }
+  .db-side-open { overflow: hidden; }
+  .db-scrim {
+    position: fixed; top: var(--db-topbar-h); left: 0; right: 0; bottom: 0; z-index: 40;
+    background: rgba(0, 0, 0, 0.4);
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.25s ease;
+  }
+  .db-side-open .db-scrim { opacity: 1; pointer-events: auto; }
+  .db-side-brand { display: none; font-size: 16px; font-weight: 700; margin: 4px 12px 20px; }
+  .db-side-group { font-size: 12px; color: var(--text-muted); margin: 0 12px 6px; }
+  .db-side-group ~ .db-side-group { margin-top: 20px; }
+  .db-side a {
+    display: flex; align-items: center; gap: 12px; flex-shrink: 0;
+    height: 40px; padding: 0 12px;
+    border-radius: 8px;
+    font-size: 14px; color: var(--text-secondary); text-decoration: none;
+  }
+  .db-side a svg { width: 18px; height: 18px; flex-shrink: 0; }
+  .db-side a:hover { color: var(--text-primary); background: var(--gray-light); }
+  .db-side a.active { color: var(--text-primary); font-weight: 700; background: var(--gray-light); }
+  .db-side-foot {
+    margin-top: auto; padding-top: 16px;
+    display: flex; align-items: center; justify-content: space-between; flex-shrink: 0;
+  }
+  #db-stat, #chart-trend, #chart-revenue, #chart-paywall, #sec-users {
+    scroll-margin-top: calc(var(--db-topbar-h) + 16px);
+  }
+  @media (min-width: 1080px) {
+    body { padding-left: var(--db-side-w); }
+    .db-topbar, .db-scrim { display: none; }
+    .db-side { top: 0; transform: none; visibility: visible; transition: none; }
+    .db-side-brand { display: block; }
+    .db-side-open { overflow: visible; }
+    .grid-overlay { left: var(--db-side-w); }
+    #db-stat, #chart-trend, #chart-revenue, #chart-paywall, #sec-users { scroll-margin-top: 16px; }
+  }
 
   /* 그리드 — 브레이크포인트별 --grid-cols 그대로 씀 */
   .db-grid {
@@ -276,53 +334,77 @@
   .db-paywall-table tbody tr:not(:last-child) td { border-bottom: 1px solid var(--gray-light); }
   .db-paywall-empty { text-align: center; color: var(--text-muted); padding: 20px 0 !important; }
 
-  /* ── 매출 패널 ──
-     모바일: 예상매출 → 그래프 → 표 / 481~1079: [예상매출 | 표] 위, 그래프 아래 / 1080~: 그래프(1) | 우측 예상매출·표(1.3) */
-  .db-rev-header { flex-wrap: wrap; row-gap: 4px; column-gap: 12px; justify-content: flex-start; }
+  /* ── 매출 탭 ──
+     1열 카드 하나: 매출 이력(5) | 월 매출(7) — 1280px~ 나란히, 그 아래는 세로로 쌓음. 구분선 없이 간격만
+     건수 카드 3개 한 줄 */
+  .db-rev-top-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .db-rev-top-grid > section { min-width: 0; display: flex; flex-direction: column; }
+  .db-rev-month .db-paywall-table { table-layout: fixed; } /* 합계 표와 열 폭 맞춤 */
+  .db-rev-month .db-paywall-table th, .db-rev-month .db-paywall-table td { padding: 8px; }
+  .db-rev-month .db-paywall-table td.db-rev-item { text-align: left; }
+  .db-rev-month .db-paywall-table td.db-rev-group { vertical-align: top; text-align: left; font-weight: 600; }
+  .db-rev-month .db-paywall-table th:nth-child(2) { text-align: left; }
+  .db-rev-monthnav { display: flex; align-items: center; gap: 4px; }
+  .db-rev-monthnav button {
+    display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px;
+    background: none; border: none; border-radius: 8px; color: var(--text-secondary); cursor: pointer;
+  }
+  .db-rev-monthnav button:hover:not(:disabled) { background: var(--gray-light); color: var(--text-primary); }
+  .db-rev-monthnav button:disabled { opacity: 0.3; cursor: default; }
+  .db-rev-monthnav svg { width: 20px; height: 20px; }
+  .db-rev-monthnav .db-chart-title { min-width: 104px; text-align: center; }
+  @media (max-width: 480px) { .db-rev-monthnav button { width: 44px; height: 44px; } } /* 터치 44px */
+  @media (min-width: 1280px) {
+    /* 두 부분을 같은 줄 격자에 얹음: 제목 / 큰 숫자 / 차트·표 / 범례.
+       차트·표 줄 높이는 내용으로 정해짐(표가 길어지면 차트도 같이 커짐). 합계는 그 줄 아래끝 = 왼쪽 차트 아래끝 */
+    .db-rev-top-grid {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); /* 매출 이력 5 : 월 매출 7 */
+      grid-template-areas: "hh mh" "hk mk" "hc mt" "hl .";
+      column-gap: 48px; row-gap: 0;
+    }
+    .db-rev-top-grid > section { display: contents; }
+    .db-rev-hist > .db-chart-header { grid-area: hh; }
+    .db-rev-hist > .db-rev-hist-kpi { grid-area: hk; }
+    .db-rev-hist > .db-rev-hist-body { grid-area: hc; height: auto; min-height: 280px; }
+    .db-rev-hist > .db-chart-legend-row { grid-area: hl; }
+    .db-rev-month > .db-chart-header { grid-area: mh; }
+    .db-rev-month > .db-rev-kpi { grid-area: mk; }
+    .db-rev-month > .db-rev-month-tables { grid-area: mt; display: flex; flex-direction: column; }
+    .db-rev-month .db-rev-total { margin-top: auto; padding-top: 8px; }
+  }
+  .db-rev-month .db-rev-kpi { margin-top: 16px; }
+  .db-rev-month-tables { margin-top: 16px; }
+  .db-rev-month .db-rev-total { margin-top: 0; }
   .db-rev-meta { font-size: 12px; color: var(--text-muted); }
   @media (min-width: 481px) { .db-rev-meta { margin-left: auto; } }
-  .db-rev-body {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: "kpi" "chart" "table";
-    gap: 20px;
-    margin-top: 16px;
-  }
-  @media (min-width: 481px) {
-    .db-rev-body { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "kpi table" "chart chart"; }
-  }
-  @media (min-width: 1080px) {
-    .db-rev-body {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); /* 그래프는 정방형에 가깝게, 표 쪽을 넓게 */
-      grid-template-rows: auto 1fr;
-      grid-template-areas: "chart kpi" "chart table";
-    }
-  }
-  .db-rev-chart { grid-area: chart; min-width: 0; }
-  .db-rev-kpi { grid-area: kpi; }
-  .db-rev-table { grid-area: table; overflow-x: auto; }
+  .db-rev-table { overflow-x: auto; }
+  .db-rev-count .db-rev-scroll { margin-top: 16px; }
+  .db-rev-count .db-rev-table { margin-top: 16px; }
   .db-rev-table .db-paywall-table th, .db-rev-table .db-paywall-table td { padding: 12px 8px; }
-  .db-rev-chart-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
-  .db-rev-sub { font-size: 13px; color: var(--text-secondary); }
   .db-rev-unit { display: flex; background: var(--gray-light); border-radius: 8px; padding: 2px; }
   .db-rev-unit button {
     font-family: inherit; font-size: 13px; color: var(--text-secondary);
     background: none; border: none; border-radius: 6px; padding: 6px 14px; cursor: pointer;
   }
+  .db-rev-unit--sm button { font-size: 12px; padding: 4px 10px; }
+  .db-chart-header-controls { align-items: center; }
   .db-rev-unit button.active { background: var(--surface); color: var(--text-primary); font-weight: 600; }
   @media (max-width: 480px) {
-    .db-rev-chart-head { flex-direction: column; align-items: stretch; }
     .db-rev-unit button { flex: 1; min-height: 44px; } /* 터치 44px */
   }
-  .db-rev-scroll { aspect-ratio: 1.15 / 1; max-height: 520px; } /* 정방형에 가까운 비율로 제한, 스크롤 없이 전체 기간 */
+  .db-rev-scroll { aspect-ratio: 16 / 10; max-height: 300px; } /* 건수 카드 3개 */
   .db-rev-canvas-wrap { position: relative; height: 100%; width: 100%; }
   .db-rev-note { font-size: 12px; color: var(--text-muted); }
-  .db-rev-table-gap { margin-top: 24px; }
   .db-rev-hist-kpi { margin-top: 16px; }
   .db-rev-hist-body { position: relative; height: 280px; margin-top: 16px; }
+  .db-rev-hist-body canvas { position: absolute; inset: 0; }
   @media (min-width: 1080px) { .db-rev-hist-body { height: 340px; } }
   .db-rev-kpi-value { font-size: 32px; font-weight: 700; margin: 0; letter-spacing: -0.02em; }
   .db-rev-kpi-sub { font-size: 13px; color: var(--text-secondary); margin: 6px 0 0; line-height: 1.5; }
+  /* 원본 전용: 건수 카드 3개 — 1280px~ 한 줄, 그 아래는 전체폭. 차트 높이 */
+  .db-chart-box.db-rev-count { grid-column: span var(--grid-cols); }
+  @media (min-width: 1280px) { .db-chart-box.db-rev-count { grid-column: span 4; } }
+  @media (min-width: 1080px) { .db-rev-scroll { aspect-ratio: auto; height: 300px; max-height: none; } }
 
   /* ── 유저 구성 섹션 ── */
   .db-section-head {
@@ -445,21 +527,38 @@
   </div>
 </div>
 
+<header class="db-topbar">
+  <button type="button" class="db-burger" id="db-burger" aria-label="메뉴" aria-expanded="false" aria-controls="db-side">
+    <i data-lucide="menu" class="db-burger-open"></i>
+    <i data-lucide="x" class="db-burger-close"></i>
+  </button>
+  <span class="db-topbar-title">코디터 대시보드</span>
+</header>
+<div class="db-scrim" id="db-scrim"></div>
+<aside class="db-side" id="db-side">
+  <p class="db-side-brand">코디터</p>
+  <p class="db-side-group">대시보드</p>
+  <a href="#db-stat" class="active"><i data-lucide="layout-dashboard"></i>요약</a>
+  <a href="#chart-trend"><i data-lucide="trending-up"></i>유저 추이</a>
+  <a href="#chart-revenue"><i data-lucide="wallet"></i>매출</a>
+  <a href="#chart-paywall"><i data-lucide="route"></i>페이월 전환</a>
+  <a href="#sec-users"><i data-lucide="users"></i>유저 구성</a>
+  <p class="db-side-group">분석</p>
+  <a href="analytics-projects.html"><i data-lucide="folder-kanban"></i>분석 프로젝트</a>
+  <div class="db-side-foot">
+    <button type="button" class="db-theme-toggle" id="db-theme-toggle">🌙 다크모드</button>
+    <button type="button" id="db-signout">로그아웃</button>
+  </div>
+</aside>
+
 <div class="db-wrap">
   <div class="db-header">
     <h1 class="db-title">코디터 대시보드</h1>
     <span class="db-updated" id="db-updated">마지막 갱신: --</span>
-    <button type="button" id="db-signout">로그아웃</button>
   </div>
 
-  <nav class="db-tabs">
-    <a href="dashboard.html" class="active">대시보드</a>
-    <a href="analytics-projects.html">분석 프로젝트</a>
-    <button type="button" class="db-theme-toggle" id="db-theme-toggle">🌙 다크모드</button>
-  </nav>
-
   <div class="db-grid">
-    <div class="db-card db-card--stat">
+    <div class="db-card db-card--stat" id="db-stat">
       <div class="db-stat-grid">
         <div class="db-stat-item">
           <p class="db-card-label">DAU (지난 24시간)</p>
@@ -529,53 +628,10 @@
       </div>
     </div>
 
-    <!-- ── 매출 (rpc/dashboard_revenue, 열 때마다 계산) ── -->
-    <div class="db-chart-box db-chart-box--full" id="chart-revenue">
-      <div class="db-chart-header db-rev-header">
-        <h2 class="db-chart-title">매출</h2>
-        <span class="db-rev-meta" id="rev-meta">--</span>
-      </div>
-      <div class="db-rev-body">
-        <div class="db-rev-chart">
-          <div class="db-rev-chart-head">
-            <span class="db-rev-sub">결제 전환 · 해지</span>
-            <div class="db-rev-unit" id="rev-unit">
-              <button type="button" data-unit="day">일</button>
-              <button type="button" data-unit="week">주</button>
-              <button type="button" data-unit="month">월</button>
-            </div>
-          </div>
-          <div class="db-rev-scroll" id="rev-scroll">
-            <div class="db-rev-canvas-wrap" id="rev-canvas-wrap"><canvas id="canvas-revenue"></canvas></div>
-          </div>
-          <div class="db-chart-legend-row">
-            <div class="db-chart-legend">
-              <span class="db-legend-item"><span class="db-legend-dot" style="background:var(--blue);"></span>결제 전환</span>
-              <span class="db-legend-item"><span class="db-legend-dot" style="background:var(--accent);"></span>해지</span>
-            </div>
-            <span class="db-rev-note">해지 기록은 11/27부터</span>
-          </div>
-        </div>
-        <div class="db-rev-kpi">
-          <p class="db-card-label" id="rev-forecast-label">이번 달 예상 매출</p>
-          <p class="db-rev-kpi-value" id="rev-forecast">--</p>
-          <p class="db-rev-kpi-sub" id="rev-forecast-sub">--</p>
-        </div>
-        <div class="db-rev-table">
-          <table class="db-paywall-table">
-            <thead><tr><th>매출 항목</th><th>확정</th><th>예정</th><th>합계</th></tr></thead>
-            <tbody id="rev-month-body"><tr><td colspan="4" class="db-paywall-empty">불러오는 중</td></tr></tbody>
-          </table>
-          <table class="db-paywall-table db-rev-table-gap">
-            <thead><tr><th>상품</th><th>결제</th><th>해지</th><th>활성</th></tr></thead>
-            <tbody id="rev-table-body"><tr><td colspan="4" class="db-paywall-empty">불러오는 중</td></tr></tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-
-    <!-- ── 매출 이력 (rpc/dashboard_revenue → history) ── -->
-    <div class="db-chart-box db-chart-box--full" id="chart-revenue-history">
+    <!-- ── 매출 이력 | 이번 달 매출 — 카드 하나 (rpc/dashboard_revenue → history, month) ── -->
+    <div class="db-chart-box db-chart-box--full db-rev-top" id="chart-revenue">
+     <div class="db-rev-top-grid">
+     <section class="db-rev-hist">
       <div class="db-chart-header">
         <h2 class="db-chart-title">매출 이력</h2>
         <span class="db-rev-meta">월별 실제 매출 · 수수료 제외 · 연간 구독은 결제한 달에 전액</span>
@@ -594,6 +650,106 @@
           <span class="db-legend-item"><span class="db-legend-dot" style="background:var(--text-primary);"></span>누적 매출</span>
         </div>
         <span class="db-rev-note">11/27까지 RevenueCat 기록 · 광고 USD×1,400원</span>
+      </div>
+     </section>
+
+     <section class="db-rev-month">
+      <div class="db-chart-header">
+        <div class="db-rev-monthnav">
+          <button type="button" id="rev-month-prev" aria-label="이전 달"><i data-lucide="chevron-left"></i></button>
+          <h2 class="db-chart-title" id="rev-month-title">--</h2>
+          <button type="button" id="rev-month-next" aria-label="다음 달"><i data-lucide="chevron-right"></i></button>
+        </div>
+        <span class="db-rev-meta" id="rev-meta">--</span>
+      </div>
+      <div class="db-rev-kpi">
+        <p class="db-card-label">매출 (수수료 제외)</p>
+        <p class="db-rev-kpi-value" id="rev-forecast">--</p>
+        <p class="db-rev-kpi-sub" id="rev-forecast-sub">--</p>
+      </div>
+      <div class="db-rev-month-tables">
+      <div class="db-rev-table">
+        <table class="db-paywall-table">
+          <colgroup><col style="width:22%"><col style="width:26%"><col><col style="width:20%"></colgroup>
+          <thead><tr><th>분류</th><th>상품</th><th>금액</th><th>비중</th></tr></thead>
+          <tbody id="rev-month-body"><tr><td colspan="4" class="db-paywall-empty">불러오는 중</td></tr></tbody>
+        </table>
+      </div>
+      <div class="db-rev-table db-rev-total">
+        <table class="db-paywall-table">
+          <colgroup><col style="width:22%"><col style="width:26%"><col><col style="width:20%"></colgroup>
+          <tbody id="rev-month-total"></tbody>
+        </table>
+      </div>
+      </div>
+     </section>
+     </div>
+    </div>
+
+    <!-- ── 건수 3개 한 줄: 구독자 / 일회성 결제 / 광고 시청 (rpc/dashboard_revenue, 열 때마다 계산) ── -->
+    <div class="db-chart-box db-chart-box--third db-rev-count">
+      <div class="db-chart-header">
+        <h2 class="db-chart-title">구독자</h2>
+        <div class="db-rev-unit db-rev-unit--sm" data-rev-unit="subs">
+          <button type="button" data-unit="day">일</button>
+          <button type="button" data-unit="week">주</button>
+          <button type="button" data-unit="month">월</button>
+        </div>
+      </div>
+      <div class="db-rev-scroll"><div class="db-rev-canvas-wrap"><canvas id="canvas-rev-subs"></canvas></div></div>
+      <div class="db-chart-legend-row">
+        <div class="db-chart-legend" id="rev-legend-subs"></div>
+        <span class="db-rev-note" id="rev-note-subs"></span>
+      </div>
+      <div class="db-rev-table">
+        <table class="db-paywall-table">
+          <thead id="rev-thead-subs"></thead>
+          <tbody id="rev-tbody-subs"><tr><td colspan="4" class="db-paywall-empty">불러오는 중</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="db-chart-box db-chart-box--third db-rev-count">
+      <div class="db-chart-header">
+        <h2 class="db-chart-title">일회성 결제</h2>
+        <div class="db-rev-unit db-rev-unit--sm" data-rev-unit="box">
+          <button type="button" data-unit="day">일</button>
+          <button type="button" data-unit="week">주</button>
+          <button type="button" data-unit="month">월</button>
+        </div>
+      </div>
+      <div class="db-rev-scroll"><div class="db-rev-canvas-wrap"><canvas id="canvas-rev-box"></canvas></div></div>
+      <div class="db-chart-legend-row">
+        <div class="db-chart-legend" id="rev-legend-box"></div>
+        <span class="db-rev-note" id="rev-note-box"></span>
+      </div>
+      <div class="db-rev-table">
+        <table class="db-paywall-table">
+          <thead id="rev-thead-box"></thead>
+          <tbody id="rev-tbody-box"><tr><td colspan="4" class="db-paywall-empty">불러오는 중</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="db-chart-box db-chart-box--third db-rev-count">
+      <div class="db-chart-header">
+        <h2 class="db-chart-title">광고 시청</h2>
+        <div class="db-rev-unit db-rev-unit--sm" data-rev-unit="ads">
+          <button type="button" data-unit="day">일</button>
+          <button type="button" data-unit="week">주</button>
+          <button type="button" data-unit="month">월</button>
+        </div>
+      </div>
+      <div class="db-rev-scroll"><div class="db-rev-canvas-wrap"><canvas id="canvas-rev-ads"></canvas></div></div>
+      <div class="db-chart-legend-row">
+        <div class="db-chart-legend" id="rev-legend-ads"></div>
+        <span class="db-rev-note" id="rev-note-ads"></span>
+      </div>
+      <div class="db-rev-table">
+        <table class="db-paywall-table">
+          <thead id="rev-thead-ads"></thead>
+          <tbody id="rev-tbody-ads"><tr><td colspan="4" class="db-paywall-empty">불러오는 중</td></tr></tbody>
+        </table>
       </div>
     </div>
 
@@ -626,7 +782,7 @@
     </div>
 
     <!-- ── 유저 구성 (rpc/dashboard_user_segments) ── -->
-    <div class="db-section-head">
+    <div class="db-section-head" id="sec-users">
       <h2 class="db-section-title">유저 구성</h2>
       <span class="db-section-meta" id="seg-meta">불러오는 중…</span>
       <select class="db-chart-select" id="seg-scope" aria-label="대상">
@@ -715,6 +871,33 @@
   window.addEventListener('resize', () => {
     if (overlay.classList.contains('active')) rebuildOverlay();
   });
+
+  // 좌측 패널 — 햄버거로 여닫기(1080px 미만), 스크롤 위치에 따라 현재 항목 표시
+  (() => {
+    const burger = document.getElementById('db-burger');
+    const links = [...document.querySelectorAll('#db-side a[href^="#"]')];
+    const setOpen = (open) => {
+      document.body.classList.toggle('db-side-open', open);
+      burger.setAttribute('aria-expanded', open);
+    };
+    burger.addEventListener('click', () => setOpen(!document.body.classList.contains('db-side-open')));
+    document.getElementById('db-scrim').addEventListener('click', () => setOpen(false));
+    document.getElementById('db-side').addEventListener('click', (e) => { if (e.target.closest('a')) setOpen(false); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setOpen(false); });
+    window.matchMedia('(min-width: 1080px)').addEventListener('change', () => setOpen(false));
+
+    const markCurrent = () => {
+      const atEnd = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+      let current = links[0];
+      links.forEach((a) => {
+        if (document.querySelector(a.getAttribute('href')).getBoundingClientRect().top <= window.innerHeight * 0.35) current = a;
+      });
+      if (atEnd && window.scrollY > 0) current = links[links.length - 1];
+      links.forEach((a) => a.classList.toggle('active', a === current));
+    };
+    window.addEventListener('scroll', markCurrent, { passive: true });
+    if (typeof lucide !== 'undefined') lucide.createIcons();
+  })();
 
   // 범주 선택 체크리스트 팝오버 토글
   document.querySelectorAll('.db-legend-toggle-btn').forEach((btn) => {
@@ -1197,8 +1380,30 @@
   const REV_KIND_LABELS = { sub_monthly: '월간 구독', sub_yearly: '연간 구독', peakbox: '피크상자', unknown: '주기 미상' };
   let _revData = null;
   let _revDataKey = '';
-  let _revUnit = window.innerWidth <= 480 ? 'week' : 'day'; // 모바일은 일 단위면 막대가 너무 많음
-  let chartRevenue;
+  // 카드마다 기본 단위 — 일 단위는 전체 기간 막대가 너무 촘촘, 일회성은 띄엄띄엄이라 월
+  const _revUnits = { subs: 'week', box: 'month', ads: 'week' };
+  const REV_SNAP = ['active_monthly', 'active_yearly']; // 그날 끝 기준 구독자 수 — 주·월로 묶을 때 더하지 않고 마지막 날 값
+  const REV_AD_LABELS = { mission_double: '데일리 미션 2배', promo_retry: '승급 재도전', peak_refill: '피크 충전' };
+  // 종류마다 성격에 맞는 차트 하나, 축 하나
+  //  구독 = 그 시점 인원(잔고) → 누적 영역 / 일회성 = 띄엄띄엄 생기는 건수 → 쌓은 막대 / 광고 = 매일 이어지는 횟수 → 꺾은선
+  const REV_MODES = {
+    subs: { chart: 'area', unit: '명', note: '기간 마지막 날 기준 · 해지 기록 11/27부터', series: [
+      { f: 'active_monthly', label: '월간 구독자', color: () => '#4f7cff' },
+      { f: 'active_yearly', label: '연간 구독자', color: () => '#2E9E72' },
+    ] },
+    box: { chart: 'bar', unit: '건', note: '', series: [
+      { f: 'box10', label: '10개', color: () => dbCssVar('--blue') },
+      { f: 'box30', label: '30개', color: () => '#7B52CC' },
+      { f: 'box50', label: '50개', color: () => '#2E9E72' },
+      { f: 'box100', label: '100개', color: () => '#E8C000' },
+    ] },
+    ads: { chart: 'line', unit: '회', note: '리워드 광고 시청 완료 기준', series: [
+      { f: 'ad_mission', label: REV_AD_LABELS.mission_double, color: () => dbCssVar('--blue') },
+      { f: 'ad_retry', label: REV_AD_LABELS.promo_retry, color: () => '#7B52CC' },
+      { f: 'ad_peak', label: REV_AD_LABELS.peak_refill, color: () => '#2E9E72' },
+    ] },
+  };
+  const _revCharts = {};
 
   function _revKstToday() {
     return new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
@@ -1219,28 +1424,46 @@
     for (let t = new Date(REV_START + 'T00:00:00Z'); t.toISOString().slice(0, 10) <= end; t.setUTCDate(t.getUTCDate() + 1)) {
       const d = t.toISOString().slice(0, 10);
       const k = _revBucket(d, unit);
-      if (!buckets.has(k)) buckets.set(k, { pay: 0, cancel: 0 });
+      if (!buckets.has(k)) buckets.set(k, {});
       const r = byDay.get(d);
-      if (r) { buckets.get(k).pay += r.pay; buckets.get(k).cancel += r.cancel; }
+      if (!r) continue;
+      const b = buckets.get(k);
+      Object.keys(r).forEach((f) => {
+        if (f === 'd') return;
+        b[f] = REV_SNAP.includes(f) ? r[f] : (b[f] || 0) + (r[f] || 0);
+      });
     }
     return [...buckets.entries()].map(([label, v]) => ({ label, ...v }));
   }
 
   function buildRevenueChart() {
     if (!_revData) return;
-    document.querySelectorAll('#rev-unit button').forEach((b) => b.classList.toggle('active', b.dataset.unit === _revUnit));
-    const rows = _revSeries(_revUnit);
+    Object.keys(REV_MODES).forEach(buildRevCountChart);
+  }
+
+  function buildRevCountChart(key) {
+    const unit = _revUnits[key];
+    document.querySelectorAll(`[data-rev-unit="${key}"] button`).forEach((b) => b.classList.toggle('active', b.dataset.unit === unit));
+    const mode = REV_MODES[key];
+    const stacked = mode.chart !== 'line';
+    const rows = _revSeries(unit);
+    document.getElementById('rev-legend-' + key).innerHTML = mode.series.map((x) =>
+      `<span class="db-legend-item"><span class="db-legend-dot" style="background:${x.color()};"></span>${x.label}</span>`).join('');
+    document.getElementById('rev-note-' + key).textContent = mode.note;
+    renderRevCountTable(key);
     // 스크롤 없이 전체 기간을 한 화면에 — 막대 수가 많으면 막대가 가늘어짐
-    const ctx = document.getElementById('canvas-revenue');
-    if (chartRevenue) chartRevenue.destroy();
-    chartRevenue = new Chart(ctx, {
-      type: 'bar',
+    if (_revCharts[key]) _revCharts[key].destroy();
+    _revCharts[key] = new Chart(document.getElementById('canvas-rev-' + key), {
       data: {
-        labels: rows.map((r) => r.label),
-        datasets: [
-          { label: '결제 전환', data: rows.map((r) => r.pay), backgroundColor: dbCssVar('--blue') },
-          { label: '해지', data: rows.map((r) => r.cancel), backgroundColor: dbCssVar('--accent') },
-        ],
+        labels: rows.map((r) => (unit === 'month'
+          ? `${Number(r.label.slice(5, 7))}월`
+          : `${Number(r.label.slice(5, 7))}/${Number(r.label.slice(8, 10))}`)),
+        datasets: mode.series.map((x, i) => (mode.chart === 'bar'
+          ? { type: 'bar', label: x.label, data: rows.map((r) => r[x.f] || 0), backgroundColor: x.color() }
+          : { type: 'line', label: x.label, data: rows.map((r) => (mode.chart === 'area' ? (r[x.f] ?? null) : (r[x.f] || 0))),
+              borderColor: x.color(), backgroundColor: mode.chart === 'area' ? x.color() + '59' : x.color(),
+              fill: mode.chart === 'area' ? (i === 0 ? 'origin' : '-1') : false,
+              tension: 0, pointRadius: 0, borderWidth: 2, spanGaps: true })),
       },
       options: {
         responsive: true,
@@ -1249,61 +1472,21 @@
         interaction: { mode: 'index', intersect: false },
         plugins: {
           legend: { display: false },
-          tooltip: { callbacks: { label: (item) => `${item.dataset.label}: ${item.parsed.y}건` } },
+          tooltip: { callbacks: {
+            title: (items) => (unit === 'week' ? `${items[0].label} 주` : items[0].label),
+            label: (item) => `${item.dataset.label}: ${item.parsed.y}${mode.unit}`,
+          } },
         },
         scales: {
-          x: { grid: { display: false }, ticks: { maxRotation: 0, autoSkip: true, maxTicksLimit: 8 } },
-          y: { beginAtZero: true, grid: { color: dbChartGridColor() }, ticks: { precision: 0 }, title: { display: true, text: '건' } },
+          x: { stacked, grid: { display: false }, ticks: { maxRotation: 0, autoSkip: true, maxTicksLimit: 8 } },
+          y: { stacked, beginAtZero: true, grid: { color: dbChartGridColor() }, ticks: { precision: 0 }, title: { display: true, text: mode.unit } },
         },
       },
     });
   }
 
-  function renderRevenueSide() {
-    const m = _revData.month || {};
-    const won = (v) => '₩' + Math.round(Number(v || 0)).toLocaleString();
-    const mRows = m.rows || [];
-    const conf = mRows.reduce((t, r) => t + Number(r.confirmed || 0), 0);
-    const exp = mRows.reduce((t, r) => t + Number(r.expected || 0), 0);
-    document.getElementById('rev-forecast-label').textContent =
-      `이번 달 예상 매출 (${m.month ? Number(m.month.slice(5, 7)) : '-'}월 · 수수료 제외)`;
-    document.getElementById('rev-forecast').textContent = won(conf + exp);
-    document.getElementById('rev-forecast-sub').textContent =
-      `확정 ${won(conf)} · 예정 ${won(exp)} · 남은 ${m.days_left ?? '-'}일` +
-      (m.list_price_n ? ` · 구독 ${m.list_price_n}건은 정가로 추정` : '') +
-      ` · 광고 데이터 ${_revData.ad_last_date ? _revData.ad_last_date.slice(5).replace('-', '/') + '까지' : '없음'}`;
-    const MONTH_LABELS = { sub_monthly: '월간 구독', sub_yearly: '연간 구독 (÷12)', peakbox: '피크상자', ads: '광고' };
-    document.getElementById('rev-month-body').innerHTML = mRows.map((r) => `<tr>
-        <td>${MONTH_LABELS[r.kind] || r.kind}</td>
-        <td>${won(r.confirmed)}</td>
-        <td>${won(r.expected)}</td>
-        <td>${won(Number(r.confirmed || 0) + Number(r.expected || 0))}</td>
-      </tr>`).join('') +
-      `<tr><td><b>합계</b></td><td><b>${won(conf)}</b></td><td><b>${won(exp)}</b></td><td><b>${won(conf + exp)}</b></td></tr>`;
-
-    const rows = (_revData.products || []).filter((r) => r.kind !== 'unknown' || r.pay > 0);
-    const order = ['sub_monthly', 'sub_yearly', 'peakbox', 'unknown'];
-    rows.sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind));
-    const sum = (k) => rows.reduce((s, r) => s + (r[k] || 0), 0);
-    const isBox = (r) => r.kind === 'peakbox';
-    document.getElementById('rev-table-body').innerHTML = rows.map((r) => `<tr>
-        <td>${REV_KIND_LABELS[r.kind] || r.kind}</td>
-        <td>${r.pay}</td>
-        <td>${isBox(r) ? '-' : r.cancel}</td>
-        <td>${isBox(r) ? '-' : r.active}</td>
-      </tr>`).join('') +
-      `<tr><td><b>합계</b></td><td><b>${sum('pay')}</b></td><td><b>${sum('cancel')}</b></td><td><b>${sum('active')}</b></td></tr>`;
-
-    const last = _revData.last_event_at;
-    document.getElementById('rev-meta').textContent = '마지막 결제 수신 ' + (last
-      ? new Date(last).toLocaleString('ko-KR', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false })
-      : '없음');
-  }
-
-  let chartRevenueHistory;
-  function buildRevenueHistoryChart() {
-    if (!_revData) return;
-    // 매출이 없던 달도 0으로 채워 시간축이 건너뛰지 않게
+  // 월별 매출 행 — 매출이 없던 달도 0으로 채움 (매출 이력 차트와 월별 표가 같이 씀)
+  function _revHistoryRows() {
     const src = new Map((_revData.history || []).map((r) => [r.m, r]));
     const rows = [];
     const keys = [...src.keys()].sort();
@@ -1313,6 +1496,93 @@
         rows.push(src.get(m) || { m, subs: 0, peakbox: 0, ads: 0 });
       }
     }
+    return rows;
+  }
+
+  // 월 매출 표 — 좌우 화살표로 한 달씩. 값은 매출 이력 막대와 같은 기준(그 달 실제 매출)
+  let _revMonthIdx = null; // null = 가장 최근 달
+  function renderRevMonth() {
+    const rows = _revHistoryRows();
+    const won = (v) => '₩' + Math.round(Number(v || 0)).toLocaleString();
+    const prev = document.getElementById('rev-month-prev');
+    const next = document.getElementById('rev-month-next');
+    if (!rows.length) {
+      document.getElementById('rev-month-title').textContent = '--';
+      document.getElementById('rev-month-body').innerHTML = '<tr><td colspan="4" class="db-paywall-empty">데이터 없음</td></tr>';
+      prev.disabled = next.disabled = true;
+      return;
+    }
+    const idx = Math.min(Math.max(_revMonthIdx ?? rows.length - 1, 0), rows.length - 1);
+    const r = rows[idx];
+    prev.disabled = idx === 0;
+    next.disabled = idx === rows.length - 1;
+    const isThisMonth = r.m === _revKstToday().slice(0, 7);
+    document.getElementById('rev-month-title').textContent = `${r.m.slice(0, 4)}년 ${Number(r.m.slice(5, 7))}월`;
+    // 구독 = 플랫폼별, 피크상자 = 묶음별, 광고 = 하나. 세부값이 없으면 분류 합계 한 줄
+    const groups = [
+      ['구독', r.sub_ios != null ? [['iOS', r.sub_ios], ['Android', r.sub_android]] : [['', r.subs]]],
+      ['피크상자', r.box10 != null ? [10, 30, 50, 100].map((k) => [`${k}개`, r['box' + k]]) : [['', r.peakbox]]],
+      ['광고', [['', r.ads]]],
+    ];
+    const total = groups.reduce((t, [, items]) => t + items.reduce((u, [, v]) => u + Number(v || 0), 0), 0);
+    const pct = (v) => (total ? `${(Number(v || 0) / total * 100).toFixed(1)}%` : '-');
+    document.getElementById('rev-forecast').textContent = won(total);
+    document.getElementById('rev-forecast-sub').textContent = isThisMonth
+      ? `${Number(_revKstToday().slice(5, 7))}/${Number(_revKstToday().slice(8, 10))}까지 · 광고 ${_revData.ad_last_date ? _revData.ad_last_date.slice(5).replace('-', '/') + '까지' : '데이터 없음'}`
+      : '월 마감';
+    document.getElementById('rev-month-body').innerHTML = groups.map(([g, items]) => items.map(([k, v], i) =>
+      `<tr>${i === 0 ? `<td rowspan="${items.length}" class="db-rev-group"${k ? '' : ' colspan="2"'}>${g}</td>` : ''}` +
+      `${k ? `<td class="db-rev-item">${k}</td>` : ''}<td>${won(v)}</td><td>${pct(v)}</td></tr>`).join('')).join('');
+    // 합계는 표와 떼어 아래쪽에 — 넓은 화면에서 왼쪽 매출 이력 차트 아래끝에 맞춤
+    document.getElementById('rev-month-total').innerHTML =
+      `<tr><td colspan="2"><b>합계</b></td><td><b>${won(total)}</b></td><td><b>${total ? '100%' : '-'}</b></td></tr>`;
+  }
+
+  function renderRevenueSide() {
+    renderRevMonth();
+    const last = _revData.last_event_at;
+    document.getElementById('rev-meta').textContent = '마지막 결제 수신 ' + (last
+      ? new Date(last).toLocaleString('ko-KR', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false })
+      : '없음');
+  }
+
+  // 건수 카드 아래 표 — 전체 기간 합계. 구독 / 일회성(피크상자 묶음) / 광고(종류)
+  function renderRevCountTable(key) {
+    const n = (v) => Number(v || 0).toLocaleString();
+    const won = (v) => '₩' + Math.round(Number(v || 0)).toLocaleString();
+    const sumOf = (rows, k) => rows.reduce((t, r) => t + Number(r[k] || 0), 0);
+    const b = (v) => `<b>${v}</b>`;
+    let head, body;
+    if (key === 'subs') {
+      const rows = (_revData.products || []).filter((r) => r.kind !== 'peakbox' && (r.kind !== 'unknown' || r.pay > 0));
+      const order = ['sub_monthly', 'sub_yearly', 'unknown'];
+      rows.sort((x, y) => order.indexOf(x.kind) - order.indexOf(y.kind));
+      head = ['상품', '현재 구독자', '결제', '해지'];
+      body = rows.map((r) => [REV_KIND_LABELS[r.kind] || r.kind, n(r.active), n(r.pay), n(r.cancel)])
+        .concat([[b('합계'), b(n(sumOf(rows, 'active'))), b(n(sumOf(rows, 'pay'))), b(n(sumOf(rows, 'cancel')))]]);
+    } else if (key === 'box') {
+      const rows = _revData.peakbox_packs || [];
+      head = ['묶음', '건수', '구매자', '재구매자'];
+      body = rows.map((r) => [`피크상자 ${r.pack}개`, n(r.n), n(r.buyers), n(r.repeat)])
+        .concat([[b('합계'), b(n(sumOf(rows, 'n'))), '-', '-']]); // 구매자는 묶음끼리 겹쳐서 더하지 않음
+    } else {
+      const rows = _revData.ad_types || [];
+      head = ['광고', '시청', '시청자', '1회당 수익'];
+      const per = (r) => (r.views ? won(r.revenue / r.views) : '-');
+      body = rows.map((r) => [REV_AD_LABELS[r.type] || r.type, n(r.views), r.viewers == null ? '-' : n(r.viewers), per(r)]) // 시청자는 빅쿼리 집계 전까지 null
+        .concat([[b('합계'), b(n(sumOf(rows, 'views'))), '-', b(per({ views: sumOf(rows, 'views'), revenue: sumOf(rows, 'revenue') }))]]);
+    }
+    document.getElementById('rev-thead-' + key).innerHTML = `<tr>${head.map((h) => `<th>${h}</th>`).join('')}</tr>`;
+    document.getElementById('rev-tbody-' + key).innerHTML = body.length
+      ? body.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('')
+      : `<tr><td colspan="4" class="db-paywall-empty">데이터 없음</td></tr>`;
+  }
+
+  let chartRevenueHistory;
+  function buildRevenueHistoryChart() {
+    if (!_revData) return;
+    // 매출이 없던 달도 0으로 채워 시간축이 건너뛰지 않게
+    const rows = _revHistoryRows();
     const won = (v) => '₩' + Math.round(Number(v || 0)).toLocaleString();
     let cum = 0;
     const cumArr = rows.map((r) => (cum += Number(r.subs) + Number(r.peakbox) + Number(r.ads)));
@@ -1384,10 +1654,23 @@
   }
 
 
-  document.querySelectorAll('#rev-unit button').forEach((b) => b.addEventListener('click', () => {
-    _revUnit = b.dataset.unit;
-    buildRevenueChart();
-  }));
+  document.getElementById('rev-month-prev').addEventListener('click', () => {
+    if (!_revData) return;
+    const n = _revHistoryRows().length;
+    _revMonthIdx = Math.max((_revMonthIdx ?? n - 1) - 1, 0);
+    renderRevMonth();
+  });
+  document.getElementById('rev-month-next').addEventListener('click', () => {
+    if (!_revData) return;
+    const n = _revHistoryRows().length;
+    _revMonthIdx = Math.min((_revMonthIdx ?? n - 1) + 1, n - 1);
+    if (_revMonthIdx === n - 1) _revMonthIdx = null; // 최신 달로 돌아오면 다음 갱신 때도 최신 달 유지
+    renderRevMonth();
+  });
+  document.querySelectorAll('[data-rev-unit]').forEach((g) => g.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
+    _revUnits[g.dataset.revUnit] = b.dataset.unit;
+    if (_revData) buildRevCountChart(g.dataset.revUnit);
+  })));
 
   // ── 유저 구성 (rpc/dashboard_user_segments) ──
   //    서버는 5개 항목 조합별 인원수만 돌려준다. 모든 차트는 이 행들을 브라우저에서 다시 묶어 그린다.
