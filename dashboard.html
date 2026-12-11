@@ -554,27 +554,6 @@
     .db-chart-box--quarter { grid-column: span 3; } /* 1280px~ 한 줄에 4개 */
     .db-chart-box--two-thirds { grid-column: span 8; }
   }
-
-  /* ── 원본 전용(목업에 없는 구조) ── */
-  .db-header {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: var(--space-2, 8px);
-    margin-bottom: 24px;
-  }
-  .db-title { font-size: 20px; font-weight: 700; margin: 0; }
-  .db-updated { font-size: 13px; color: var(--text-muted); }
-  #db-stat, #chart-trend, #chart-revenue, #chart-paywall, #sec-users {
-    scroll-margin-top: calc(var(--db-topbar-h) + 16px);
-  }
-  @media (min-width: 1080px) {
-    #db-stat, #chart-trend, #chart-revenue, #chart-paywall, #sec-users { scroll-margin-top: 16px; }
-  }
-  /* 건수 카드 3개 — 1280px~ 한 줄, 그 아래는 전체폭 */
-  .db-chart-box.db-rev-count { grid-column: span var(--grid-cols); }
-  @media (min-width: 1280px) { .db-chart-box.db-rev-count { grid-column: span 4; } }
 </style>
 <style>
   /* ── 관리자 로그인 게이트 ── */
@@ -622,17 +601,14 @@
     <i data-lucide="menu" class="db-burger-open"></i>
     <i data-lucide="x" class="db-burger-close"></i>
   </button>
-  <span class="db-topbar-title">코디터 대시보드</span>
+  <span class="db-topbar-title">대시보드</span>
 </header>
 <div class="db-scrim" id="db-scrim"></div>
 <aside class="db-side" id="db-side">
-  <p class="db-side-brand">코디터</p>
-  <p class="db-side-group">대시보드</p>
-  <a href="#db-stat" class="active"><i data-lucide="layout-dashboard"></i>요약</a>
-  <a href="#chart-trend"><i data-lucide="trending-up"></i>유저 추이</a>
-  <a href="#chart-revenue"><i data-lucide="wallet"></i>매출</a>
-  <a href="#chart-paywall"><i data-lucide="route"></i>페이월 전환</a>
-  <a href="#sec-users"><i data-lucide="users"></i>유저 구성</a>
+  <p class="db-side-brand">대시보드</p>
+  <a href="#summary" class="active"><i data-lucide="layout-dashboard"></i>요약</a>
+  <a href="#users"><i data-lucide="users"></i>유저</a>
+  <a href="#revenue"><i data-lucide="wallet"></i>매출</a>
   <p class="db-side-group">분석</p>
   <a href="analytics-projects.html"><i data-lucide="folder-kanban"></i>분석 프로젝트</a>
   <div class="db-side-foot">
@@ -642,13 +618,9 @@
 </aside>
 
 <div class="db-wrap">
-  <div class="db-header">
-    <h1 class="db-title">코디터 대시보드</h1>
-    <span class="db-updated" id="db-updated">마지막 갱신: --</span>
-  </div>
-
+  <p class="db-view-updated" id="db-view-updated">최근 갱신 --</p>
   <div class="db-grid">
-    <div class="db-card db-stat-grid" id="db-stat">
+    <div class="db-card db-stat-grid" id="db-stat" data-view="summary">
       <div class="db-stat-item">
         <div class="db-card-head">
           <p class="db-card-label">신규 가입자 (최근 7일)</p>
@@ -705,7 +677,7 @@
       </div>
     </div>
 
-    <div class="db-chart-box db-chart-box--third" id="chart-secondary">
+    <div class="db-chart-box db-chart-box--third" id="chart-secondary" data-view="summary">
       <div class="db-chart-header">
         <h2 class="db-chart-title">가입자</h2>
         <select class="db-chart-select" id="range-signups">
@@ -725,7 +697,7 @@
         </div>
       </div>
     </div>
-    <div class="db-chart-box db-chart-box--third" id="chart-trend">
+    <div class="db-chart-box db-chart-box--third" id="chart-trend" data-view="summary">
       <div class="db-chart-header">
         <h2 class="db-chart-title">활성 유저</h2>
         <select class="db-chart-select" id="range-active">
@@ -747,7 +719,7 @@
       </div>
     </div>
 
-    <div class="db-chart-box db-chart-box--third" id="chart-stick">
+    <div class="db-chart-box db-chart-box--third" id="chart-stick" data-view="summary">
       <div class="db-chart-header">
         <h2 class="db-chart-title">스티키니스</h2>
         <select class="db-chart-select" id="range-stick">
@@ -770,7 +742,7 @@
     </div>
 
     <!-- ── 매출 이력 | 이번 달 매출 — 카드 하나 (rpc/dashboard_revenue → history, month) ── -->
-    <div class="db-chart-box db-chart-box--full db-rev-top" id="chart-revenue">
+    <div class="db-chart-box db-chart-box--full db-rev-top" id="chart-revenue-history" data-view="revenue" hidden>
      <div class="db-rev-top-grid">
      <section class="db-rev-hist">
       <div class="db-chart-header">
@@ -828,7 +800,7 @@
     </div>
 
     <!-- ── 건수 3개 한 줄: 구독자 / 일회성 결제 / 광고 시청 (rpc/dashboard_revenue, 열 때마다 계산) ── -->
-    <div class="db-chart-box db-chart-box--third db-rev-count">
+    <div class="db-chart-box db-chart-box--third db-rev-count" data-view="revenue" hidden>
       <div class="db-chart-header">
         <h2 class="db-chart-title">구독자</h2>
         <div class="db-rev-unit db-rev-unit--sm" data-rev-unit="subs">
@@ -850,7 +822,7 @@
       </div>
     </div>
 
-    <div class="db-chart-box db-chart-box--third db-rev-count">
+    <div class="db-chart-box db-chart-box--third db-rev-count" data-view="revenue" hidden>
       <div class="db-chart-header">
         <h2 class="db-chart-title">일회성 결제</h2>
         <div class="db-rev-unit db-rev-unit--sm" data-rev-unit="box">
@@ -872,7 +844,7 @@
       </div>
     </div>
 
-    <div class="db-chart-box db-chart-box--third db-rev-count">
+    <div class="db-chart-box db-chart-box--third db-rev-count" data-view="revenue" hidden>
       <div class="db-chart-header">
         <h2 class="db-chart-title">광고 시청</h2>
         <div class="db-rev-unit db-rev-unit--sm" data-rev-unit="ads">
@@ -894,7 +866,7 @@
       </div>
     </div>
 
-    <div class="db-chart-box db-chart-box--full" id="chart-paywall">
+    <div class="db-chart-box db-chart-box--full" id="chart-paywall" data-view="revenue" hidden>
       <div class="db-chart-header">
         <h2 class="db-chart-title">페이월 전환 경로</h2>
         <select class="db-chart-select" id="paywall-window">
@@ -923,11 +895,11 @@
     </div>
 
     <!-- ── 유저 구성 (rpc/dashboard_user_segments) ── -->
-    <div class="db-section-head" id="sec-users">
+    <div class="db-section-head" id="sec-users" data-view="users" hidden>
       <span class="db-section-meta" id="seg-meta">불러오는 중…</span>
     </div>
 
-    <div class="db-section-head">
+    <div class="db-section-head" data-view="users" hidden>
       <h2 class="db-section-title">기본 정보</h2>
       <div class="db-rev-unit" id="seg-period" aria-label="가입 기간">
         <button type="button" data-days="all" class="active">전체</button>
@@ -937,24 +909,24 @@
       </div>
       <span class="db-section-meta">기간 = 그 안에 가입한 유저</span>
     </div>
-    <div class="db-chart-box db-chart-box--quarter">
+    <div class="db-chart-box db-chart-box--quarter" data-view="users" hidden>
       <div class="db-chart-header"><h2 class="db-chart-title">성별</h2><span class="db-chart-n" data-n-for="gender"></span></div>
       <div class="db-seg" data-dim="gender" data-groups="period"></div>
     </div>
-    <div class="db-chart-box db-chart-box--quarter">
+    <div class="db-chart-box db-chart-box--quarter" data-view="users" hidden>
       <div class="db-chart-header"><h2 class="db-chart-title">연령대</h2><span class="db-chart-n" data-n-for="age"></span></div>
       <div class="db-seg" data-dim="age" data-groups="period"></div>
     </div>
-    <div class="db-chart-box db-chart-box--quarter">
+    <div class="db-chart-box db-chart-box--quarter" data-view="users" hidden>
       <div class="db-chart-header"><h2 class="db-chart-title">플랫폼</h2><span class="db-chart-n" data-n-for="platform"></span></div>
       <div class="db-seg" data-dim="platform" data-groups="period"></div>
     </div>
-    <div class="db-chart-box db-chart-box--quarter">
+    <div class="db-chart-box db-chart-box--quarter" data-view="users" hidden>
       <div class="db-chart-header"><h2 class="db-chart-title">앱 버전</h2><span class="db-chart-n" data-n-for="version"></span></div>
       <div class="db-seg" data-dim="version" data-groups="period"></div>
     </div>
 
-    <div class="db-section-head">
+    <div class="db-section-head" data-view="users" hidden>
       <h2 class="db-section-title">활동 성향</h2>
       <div class="db-rev-unit" id="seg-tendency" aria-label="대상">
         <button type="button" data-group="all" class="active">전체 가입자</button>
@@ -962,19 +934,19 @@
         <button type="button" data-group="active">최근 30일 활성</button>
       </div>
     </div>
-    <div class="db-chart-box db-chart-box--third">
+    <div class="db-chart-box db-chart-box--third" data-view="users" hidden>
       <div class="db-chart-header"><h2 class="db-chart-title">말한 것 · 가입 목적</h2><span class="db-chart-n" data-n-for="purpose"></span></div>
       <div class="db-seg" data-dim="purpose" data-groups="tendency"></div>
     </div>
-    <div class="db-chart-box db-chart-box--third">
+    <div class="db-chart-box db-chart-box--third" data-view="users" hidden>
       <div class="db-chart-header"><h2 class="db-chart-title">실제 한 것 · 활동패턴</h2><span class="db-chart-n" data-n-for="pref"></span></div>
       <div class="db-seg" data-dim="pref" data-groups="tendency"></div>
     </div>
-    <div class="db-chart-box db-chart-box--third">
+    <div class="db-chart-box db-chart-box--third" data-view="users" hidden>
       <div class="db-chart-header"><h2 class="db-chart-title">유입 경로</h2><span class="db-chart-n" data-n-for="source"></span></div>
       <div class="db-seg" data-dim="source" data-groups="tendency"></div>
     </div>
-    <div class="db-section-head">
+    <div class="db-section-head" data-view="users" hidden>
       <h2 class="db-section-title">유저 분석</h2>
       <div class="db-rev-unit" id="seg-analysis" aria-label="대상">
         <button type="button" data-group="all" class="active">전체 가입자</button>
@@ -982,7 +954,7 @@
         <button type="button" data-group="active">최근 30일 활성</button>
       </div>
     </div>
-    <div class="db-chart-box db-chart-box--scatter">
+    <div class="db-chart-box db-chart-box--scatter" data-view="users" hidden>
       <div class="db-chart-header"><h2 class="db-chart-title">접속 분포 (빈도 × 체류)</h2>
         <div class="db-chart-header-controls">
           <span class="db-chart-n" data-n-for="scatter"></span>
@@ -995,7 +967,7 @@
       <div class="db-seg" data-dim="engagement" data-groups="analysis" data-layout="row"></div>
       <div class="db-seg" data-dim="scatter" data-groups="analysis"></div>
     </div>
-    <div class="db-chart-box db-stack-col">
+    <div class="db-chart-box db-stack-col" data-view="users" hidden>
       <div class="db-stack-sec">
         <div class="db-chart-header"><h3 class="db-stack-title">페르소나 (현재 단계)</h3><span class="db-chart-n" data-n-for="persona"></span></div>
         <div class="db-seg" data-dim="persona" data-groups="analysis"></div>
@@ -1038,7 +1010,17 @@
     if (overlay.classList.contains('active')) rebuildOverlay();
   });
 
-  // 좌측 패널 — 햄버거로 여닫기(1080px 미만), 스크롤 위치에 따라 현재 항목 표시
+  // 탭 맨 위 "최근 갱신" — 탭마다 데이터를 받은 시각을 따로 기억해 두고, 지금 보는 탭 것만 표시
+  const _dbUpdated = {};
+  let _dbView = 'summary';
+  function dbRenderUpdated() {
+    const at = _dbUpdated[_dbView];
+    document.getElementById('db-view-updated').textContent =
+      `최근 갱신 ${at ? new Date(at).toLocaleString('sv-SE').slice(0, 16) : '--'}`;
+  }
+  function dbSetUpdated(view, at) { _dbUpdated[view] = at; dbRenderUpdated(); }
+
+  // 좌측 패널 — 햄버거로 여닫기(1080px 미만), 고른 항목만 표시
   (() => {
     const burger = document.getElementById('db-burger');
     const links = [...document.querySelectorAll('#db-side a[href^="#"]')];
@@ -1052,16 +1034,19 @@
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setOpen(false); });
     window.matchMedia('(min-width: 1080px)').addEventListener('change', () => setOpen(false));
 
-    const markCurrent = () => {
-      const atEnd = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
-      let current = links[0];
-      links.forEach((a) => {
-        if (document.querySelector(a.getAttribute('href')).getBoundingClientRect().top <= window.innerHeight * 0.35) current = a;
-      });
-      if (atEnd && window.scrollY > 0) current = links[links.length - 1];
+    // 주소의 #항목 이름으로 화면 전환 — 새로고침·뒤로가기에도 고른 화면 유지
+    const showView = () => {
+      const current = links.find((a) => a.getAttribute('href') === location.hash) || links[0];
+      const view = current.getAttribute('href').slice(1);
       links.forEach((a) => a.classList.toggle('active', a === current));
+      _dbView = view;
+      dbRenderUpdated();
+      document.querySelectorAll('.db-grid > [data-view]').forEach((el) => { el.hidden = el.dataset.view !== view; });
+      window.scrollTo(0, 0);
+      Object.values((window.Chart && Chart.instances) || {}).forEach((c) => c.resize()); // 숨긴 채 그려진 차트 크기 맞춤
     };
-    window.addEventListener('scroll', markCurrent, { passive: true });
+    window.addEventListener('hashchange', showView);
+    showView();
     if (typeof lucide !== 'undefined') lucide.createIcons();
   })();
 
@@ -1208,12 +1193,7 @@
 
     // 카드별 갱신 시각. 따로 받은 값이 없으면 집계 행의 updated_at
     Object.keys(STALE_MIN).forEach((key) => setCardTime(key, (extra.at && extra.at[key]) || today.updated_at));
-    if (today.updated_at) {
-      const t = new Date(today.updated_at);
-      const p2 = (v) => String(v).padStart(2, '0');
-      document.getElementById('db-updated').textContent =
-        `마지막 갱신: ${t.getFullYear()}-${p2(t.getMonth() + 1)}-${p2(t.getDate())} ${p2(t.getHours())}:${p2(t.getMinutes())}`;
-    }
+    dbSetUpdated('summary', today.updated_at);   // 요약 = 활성 유저 집계 표가 마지막으로 갱신된 시각
   }
 
   // 정해진 갱신 주기를 크게 넘기면(분) 빨간색: 신규 5분·D7 하루·나머지 1시간 주기
@@ -1543,6 +1523,7 @@
       return;
     }
     _paywallRows = await resp.json();
+    dbSetUpdated('revenue', new Date());   // 매출 탭 안 페이월 표 = 조회한 시각
     _paywallSort = { key: null, dir: null }; // 구간 바뀌면 정렬 상태 초기화
     renderPaywallTable();
   }
@@ -1874,6 +1855,7 @@
     }
     const json = await resp.json();
     const key = JSON.stringify(json);
+    dbSetUpdated('revenue', new Date());   // 매출 = 열 때마다 계산하므로 조회한 시각
     if (key === _revDataKey) return; // 1분 폴링 — 값이 그대로면 다시 안 그림
     _revDataKey = key;
     _revData = json;
@@ -2488,6 +2470,7 @@
     const calc = _segComputedAt ? new Date(_segComputedAt).toLocaleDateString('sv-SE') : '없음';
     document.getElementById('seg-meta').textContent =
       `페르소나·패턴 계산일 ${calc} · 테스트 계정 제외`;
+    dbSetUpdated('users', _segRefreshedAt);   // 유저 = 하루 1회 스냅샷 집계 시각
     segRenderAll();
   }
   // ── 로그인 게이트 ──
@@ -2564,8 +2547,8 @@
     try { localStorage.setItem('chorditor-theme', next); } catch (e) {}
     dbApplyTheme(next);
   });
-  let dbInitialTheme = 'light';
-  try { dbInitialTheme = localStorage.getItem('chorditor-theme') || 'light'; } catch (e) {}
+  let dbInitialTheme = 'dark';
+  try { dbInitialTheme = localStorage.getItem('chorditor-theme') || 'dark'; } catch (e) {}
   dbApplyTheme(dbInitialTheme);
 
   sbAuth.auth.getSession().then(({ data: { session } }) => {
