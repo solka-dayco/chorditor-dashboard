@@ -924,65 +924,90 @@
 
     <!-- ── 유저 구성 (rpc/dashboard_user_segments) ── -->
     <div class="db-section-head" id="sec-users">
-      <h2 class="db-section-title">유저 구성</h2>
       <span class="db-section-meta" id="seg-meta">불러오는 중…</span>
-      <select class="db-chart-select" id="seg-scope" aria-label="대상">
-        <option value="all">전체 가입자</option>
-        <option value="active">최근 30일 활성</option>
-      </select>
     </div>
 
-    <div class="db-chart-box">
-      <div class="db-chart-header"><h2 class="db-chart-title">성비</h2></div>
-      <div class="db-chart-body"><canvas id="canvas-seg-gender"></canvas></div>
-    </div>
-    <div class="db-chart-box">
-      <div class="db-chart-header"><h2 class="db-chart-title">연령대 분포</h2></div>
-      <div class="db-chart-body"><canvas id="canvas-seg-age"></canvas></div>
-    </div>
-    <div class="db-chart-box">
-      <div class="db-chart-header"><h2 class="db-chart-title">페르소나 분포</h2></div>
-      <div class="db-chart-body"><canvas id="canvas-seg-persona"></canvas></div>
-    </div>
-    <div class="db-chart-box">
-      <div class="db-chart-header"><h2 class="db-chart-title">유저 성향 · 접속패턴</h2></div>
-      <div class="db-quad-wrap">
-        <div class="db-quad-axis-y">체류시간(중앙값) ↑ 기준 2.55분</div>
-        <div class="db-quad-grid" id="seg-engagement-grid"></div>
-        <div class="db-quad-axis-x">접속 빈도 → 기준 주 1.56회</div>
+    <div class="db-section-head">
+      <h2 class="db-section-title">기본 정보</h2>
+      <div class="db-rev-unit" id="seg-period" aria-label="가입 기간">
+        <button type="button" data-days="all" class="active">전체</button>
+        <button type="button" data-days="90">90일</button>
+        <button type="button" data-days="30">30일</button>
+        <button type="button" data-days="7">7일</button>
       </div>
-      <p class="db-quad-foot" id="seg-engagement-foot"></p>
+      <span class="db-section-meta">기간 = 그 안에 가입한 유저</span>
     </div>
-    <div class="db-chart-box">
-      <div class="db-chart-header"><h2 class="db-chart-title">유저 성향 · 활동패턴</h2></div>
-      <div class="db-quad-wrap db-quad-wrap--noaxis">
-        <div class="db-quad-grid" id="seg-pref-grid"></div>
+    <div class="db-chart-box db-chart-box--quarter">
+      <div class="db-chart-header"><h2 class="db-chart-title">성별</h2><span class="db-chart-n" data-n-for="gender"></span></div>
+      <div class="db-seg" data-dim="gender" data-groups="period"></div>
+    </div>
+    <div class="db-chart-box db-chart-box--quarter">
+      <div class="db-chart-header"><h2 class="db-chart-title">연령대</h2><span class="db-chart-n" data-n-for="age"></span></div>
+      <div class="db-seg" data-dim="age" data-groups="period"></div>
+    </div>
+    <div class="db-chart-box db-chart-box--quarter">
+      <div class="db-chart-header"><h2 class="db-chart-title">플랫폼</h2><span class="db-chart-n" data-n-for="platform"></span></div>
+      <div class="db-seg" data-dim="platform" data-groups="period"></div>
+    </div>
+    <div class="db-chart-box db-chart-box--quarter">
+      <div class="db-chart-header"><h2 class="db-chart-title">앱 버전</h2><span class="db-chart-n" data-n-for="version"></span></div>
+      <div class="db-seg" data-dim="version" data-groups="period"></div>
+    </div>
+
+    <div class="db-section-head">
+      <h2 class="db-section-title">활동 성향</h2>
+      <div class="db-rev-unit" id="seg-tendency" aria-label="대상">
+        <button type="button" data-group="all" class="active">전체 가입자</button>
+        <button type="button" data-group="new">최근 30일 가입</button>
+        <button type="button" data-group="active">최근 30일 활성</button>
       </div>
-      <p class="db-quad-foot" id="seg-pref-foot"></p>
     </div>
-    <div class="db-chart-box">
-      <div class="db-chart-header"><h2 class="db-chart-title">플랫폼 비율 (최근 30일 활성)</h2></div>
-      <div class="db-chart-body"><canvas id="canvas-seg-platform"></canvas></div>
-      <p class="db-quad-foot" id="seg-platform-foot"></p>
+    <div class="db-chart-box db-chart-box--third">
+      <div class="db-chart-header"><h2 class="db-chart-title">말한 것 · 가입 목적</h2><span class="db-chart-n" data-n-for="purpose"></span></div>
+      <div class="db-seg" data-dim="purpose" data-groups="tendency"></div>
     </div>
-    <div class="db-chart-box">
-      <div class="db-chart-header"><h2 class="db-chart-title">버전별 유저수 (최근 30일 활성)</h2></div>
-      <div class="db-chart-body"><canvas id="canvas-seg-version"></canvas></div>
-      <p class="db-quad-foot" id="seg-version-foot"></p>
+    <div class="db-chart-box db-chart-box--third">
+      <div class="db-chart-header"><h2 class="db-chart-title">실제 한 것 · 활동패턴</h2><span class="db-chart-n" data-n-for="pref"></span></div>
+      <div class="db-seg" data-dim="pref" data-groups="tendency"></div>
     </div>
-    <div class="db-chart-box db-chart-box--full">
-      <div class="db-chart-header db-chart-header--wrap">
-        <h2 class="db-chart-title">항목 교차 비교</h2>
+    <div class="db-chart-box db-chart-box--third">
+      <div class="db-chart-header"><h2 class="db-chart-title">유입 경로</h2><span class="db-chart-n" data-n-for="source"></span></div>
+      <div class="db-seg" data-dim="source" data-groups="tendency"></div>
+    </div>
+    <div class="db-section-head">
+      <h2 class="db-section-title">유저 분석</h2>
+      <div class="db-rev-unit" id="seg-analysis" aria-label="대상">
+        <button type="button" data-group="all" class="active">전체 가입자</button>
+        <button type="button" data-group="new">최근 30일 가입</button>
+        <button type="button" data-group="active">최근 30일 활성</button>
+      </div>
+    </div>
+    <div class="db-chart-box db-chart-box--scatter">
+      <div class="db-chart-header"><h2 class="db-chart-title">접속 분포 (빈도 × 체류)</h2>
         <div class="db-chart-header-controls">
-          <select class="db-chart-select" id="seg-x" aria-label="X축"></select>
-          <select class="db-chart-select" id="seg-y" aria-label="Y축(색 구분)"></select>
-          <select class="db-chart-select" id="seg-mode" aria-label="표시 방식">
-            <option value="count">인원수</option>
-            <option value="pct">비율(X축 항목 안에서)</option>
-          </select>
+          <span class="db-chart-n" data-n-for="scatter"></span>
+          <div class="db-rev-unit db-rev-unit--sm" id="seg-eng-basis" aria-label="4칸 집계 기준">
+            <button type="button" data-basis="scatter" class="active">산점도 기준</button>
+            <button type="button" data-basis="all">전체 기준</button>
+          </div>
         </div>
       </div>
-      <div class="db-chart-body db-chart-body--wide"><canvas id="canvas-seg-cross"></canvas></div>
+      <div class="db-seg" data-dim="engagement" data-groups="analysis" data-layout="row"></div>
+      <div class="db-seg" data-dim="scatter" data-groups="analysis"></div>
+    </div>
+    <div class="db-chart-box db-stack-col">
+      <div class="db-stack-sec">
+        <div class="db-chart-header"><h3 class="db-stack-title">페르소나 (현재 단계)</h3><span class="db-chart-n" data-n-for="persona"></span></div>
+        <div class="db-seg" data-dim="persona" data-groups="analysis"></div>
+      </div>
+      <div class="db-stack-sec">
+        <div class="db-chart-header"><h3 class="db-stack-title">레벨 분포</h3><span class="db-chart-n" data-n-for="level"></span></div>
+        <div class="db-seg" data-dim="level" data-groups="analysis"></div>
+      </div>
+      <div class="db-stack-sec">
+        <div class="db-chart-header"><h3 class="db-stack-title">실력값 분포</h3></div>
+        <div class="db-placeholder">준비 중 · 실제 실력을 판단하는 지표로 교체 예정</div>
+      </div>
     </div>
   </div>
 </div>
@@ -1889,10 +1914,34 @@
       key: (r) => r.gender || '_unknown',
       unknown: { _unknown: '미상' },
     },
+    purpose: {
+      label: '가입 목적',
+      order: ['comping', 'soloing', 'harmony', 'editor', 'dictionary', 'chord_sheet', 'tools'],
+      names: { comping: '반주연습', soloing: '솔로연주', harmony: '화성학 이론', editor: '코드 이미지 에디터', dictionary: '코드사전', chord_sheet: '코드악보', tools: '기타 도구' },
+      // 활동패턴과 같은 색 계열 — 에디터·사전·악보·도구는 모두 "도구" 계열(노랑)
+      colors: { comping: '#4f7cff', soloing: '#2E9E72', harmony: '#7B52CC', editor: '#E8C000', dictionary: '#C99A00', chord_sheet: '#A87800', tools: '#D9A92E' },
+      key: (r) => r.purpose || '_unknown',
+      unknown: { _unknown: '미응답' },
+    },
+    freq: {
+      label: '주간 연습 빈도',
+      order: ['lt1', '1to2', 'gte3'],
+      names: { lt1: '주 1회 미만', '1to2': '주 1~2회', gte3: '주 3회 이상' },
+      colors: { lt1: '#8FA9F5', '1to2': '#4f7cff', gte3: '#2B4FC0' },
+      key: (r) => r.weekly_freq || '_unknown',
+      unknown: { _unknown: '미응답' },
+    },
+    source: {
+      label: '유입 경로',
+      order: ['store', 'youtube', 'instagram', 'search', 'referral'],
+      names: { store: '스토어 탐색', youtube: '유튜브', instagram: '인스타그램', search: '인터넷 검색', referral: '지인 소개' },
+      key: (r) => r.source || '_unknown',
+      unknown: { _unknown: '미응답' },
+    },
     age: {
       label: '연령대',
       order: ['10', '20', '30', '40', '50', '60'],
-      names: { '60': '60대 이상' },
+      names: { '60': '60대+' },
       key: (r) => r.age_band || '_unknown',
       unknown: { _unknown: '미상' },
     },
@@ -1900,13 +1949,14 @@
       label: '페르소나',
       order: ['unboxing', 'beginner', 'sheet_reader', 'home_master', 'guitar_master'],
       names: { unboxing: '언박싱 1일차', beginner: '굳은살 비기너', sheet_reader: '악보의존자', home_master: '방구석 기타마스터', guitar_master: '기타마스터' },
-      key: (r) => (!r.has_profile ? '_uncomputed' : (r.persona || '_unknown')),
-      unknown: { _unknown: '미상', _uncomputed: '미계산' },
+      // 현재 단계 그대로(온보딩에서 고른 뒤 승급·강등으로 바뀐 값). 30일 배치 계산과 무관
+      key: (r) => r.persona || '_unknown',
+      unknown: { _unknown: '미설정' },
     },
     engagement: {
       label: '접속패턴',
       order: ['heavy_user', 'habitual', 'immersive', 'light_user'],
-      names: { heavy_user: '헤비유저', habitual: '습관형', immersive: '몰입형', light_user: '라이트유저' },
+      names: { heavy_user: '헤비 (자주·길게)', habitual: '습관형 (자주·짧게)', immersive: '몰입형 (가끔·길게)', light_user: '라이트 (가끔·짧게)' },
       key: (r) => (!r.has_profile ? '_uncomputed' : (!r.engagement || r.engagement === 'insufficient_data' ? '_insufficient' : r.engagement)),
       unknown: { _insufficient: '데이터부족', _uncomputed: '미계산' },
     },
@@ -1944,7 +1994,6 @@
     },
   };
 
-  let _segRows = [];
   let _segComputedAt = null;
   const _segCharts = {};
 
@@ -1984,191 +2033,422 @@
       : (SEG_DIMS[dimKey].colors?.[k] || SEG_PALETTE[i++ % SEG_PALETTE.length])));
   }
 
-  function segTotal() { return _segRows.reduce((a, r) => a + r.users, 0); }
-  function segPct(n, total) { return total ? (n / total * 100).toFixed(1) : '0.0'; }
 
-  // exclude: 차트에서 빼는 key(예: '_inactive' — 비율 분모에서도 빠짐)
-  function segRenderDonut(dimKey, canvasId, exclude = []) {
-    const counts = segCount(dimKey, _segRows);
-    const keys = segKeys(dimKey, counts).filter((k) => !exclude.includes(k));
-    const total = keys.reduce((a, k) => a + counts[k], 0);
-    if (_segCharts[dimKey]) _segCharts[dimKey].destroy();
-    _segCharts[dimKey] = new Chart(document.getElementById(canvasId), {
-      type: 'doughnut',
-      data: {
-        labels: keys.map((k) => segName(dimKey, k)),
-        datasets: [{ data: keys.map((k) => counts[k]), backgroundColor: segColors(dimKey, keys), borderWidth: 0 }],
-      },
+  const SEG_GROUPS = [
+    { id: 'all', label: '전체 가입자', has: () => true },
+    { id: 'new', label: '최근 30일 가입', has: (r) => r.new_30d },
+    { id: 'active', label: '최근 30일 활성', has: (r) => r.active_30d },
+  ];
+
+  // 항목별 차트 모양 — 원래 쓰던 모양 유지, 새 항목은 성격에 맞게
+  //   donut: 조각 2~3개(성별) / stack: 100% 가로 막대 하나(플랫폼) / bar: 순서 있는 구간(연령·페르소나·빈도·버전)
+  //   hbar: 순서 없고 이름이 긴 항목(가입 목적) / quad: 2축 4칸(접속패턴·활동패턴)
+  const SEG_VIEW = { gender: 'donut', platform: 'stack', age: 'bar', persona: 'bar', freq: 'bar', version: 'bar',
+    purpose: 'hbar', source: 'bar', engagement: 'quad', pref: 'quad' };
+  const SEG_QUAD = {
+    engagement: { layout: ['immersive', 'heavy_user', 'light_user', 'habitual'], y: '체류시간(중앙값) ↑ 기준 2.55분', x: '접속 빈도 → 기준 주 1.56회' },
+    pref: { layout: ['comping', 'soloing', 'harmony', 'toolkit'] },
+  };
+  const SEG_GROUP_COLORS = { all: '#a09b95', new: '#4f7cff', active: '#2E9E72' };
+
+  const segDonutPctPlugin = {
+    // 조각 위에 비율 표시(4% 미만 조각은 좁아서 생략 — 툴팁으로 확인)
+    id: 'segDonutPct',
+    afterDatasetsDraw(chart) {
+      const { ctx } = chart;
+      const data = chart.data.datasets[0].data;
+      const total = data.reduce((a, v) => a + v, 0);
+      ctx.save();
+      ctx.font = '600 11px Pretendard, sans-serif';
+      ctx.fillStyle = '#fff';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      chart.getDatasetMeta(0).data.forEach((arc, i) => {
+        if (!total || data[i] / total < 0.04) return;
+        const { x, y } = arc.tooltipPosition();
+        ctx.fillText(`${Math.round(data[i] / total * 100)}%`, x, y);
+      });
+      ctx.restore();
+    },
+  };
+
+  // 기본 정보 4개의 기간(가입일 기준)
+  let _segPeriod = 'all';
+  function segPeriodGroup() {
+    if (_segPeriod === 'all') return { id: 'period', label: '전체 가입자', has: () => true };
+    const days = Number(_segPeriod);
+    return { id: 'period', label: `최근 ${days}일 가입`, has: (r) => r.signup_days != null && r.signup_days < days };
+  }
+  document.querySelectorAll('#seg-period button').forEach((btn) => btn.addEventListener('click', () => {
+    _segPeriod = btn.dataset.days;
+    document.querySelectorAll('#seg-period button').forEach((b) => b.classList.toggle('active', b === btn));
+    if (_segAll.length) document.querySelectorAll('.db-seg[data-groups="period"]').forEach(segRenderBlock);
+  }));
+
+  // 활동 성향: 집단 하나만 골라서 봄
+  const _segCohort = { tendency: 'all', analysis: 'all' };
+  Object.keys(_segCohort).forEach((part) => {
+    document.querySelectorAll(`#seg-${part} button`).forEach((btn) => btn.addEventListener('click', () => {
+      _segCohort[part] = btn.dataset.group;
+      document.querySelectorAll(`#seg-${part} button`).forEach((x) => x.classList.toggle('active', x === btn));
+      if (_segAll.length) document.querySelectorAll(`.db-seg[data-groups="${part}"]`).forEach(segRenderBlock);
+    }));
+  });
+
+  function segRenderBlock(box) {
+    const dimKey = box.dataset.dim;
+    const only = box.dataset.groups;
+    // 플랫폼·버전은 최근 30일 접속 기록에서 읽음 — 30일 미접속은 차트에서 빼고 아래 줄에 인원수로
+    const activeOnly = dimKey === 'platform' || dimKey === 'version';
+    // 설문 3문항은 미응답을 차트에서 빼고 응답자 중 비율로 — 응답률·미응답 인원은 따로 표시
+    const survey = dimKey === 'purpose' || dimKey === 'freq' || dimKey === 'source';
+    const skipKey = activeOnly ? '_inactive' : survey ? '_unknown' : null;
+    const picked = only === 'period' ? [segPeriodGroup()]
+      : _segCohort[only] ? [SEG_GROUPS.find((g) => g.id === _segCohort[only])]
+      : SEG_GROUPS.filter((g) => !only || g.id === only);
+    if (dimKey === 'level') return segRenderLevel(box, picked[0]);
+    if (dimKey === 'scatter') return segRenderScatter(box, picked[0]);
+    if (dimKey === 'skill') return segRenderSkill(box, picked[0]);
+    const groups = picked.map((g) => {
+      const rows = _segAll.filter(g.has);
+      const counts = segCount(dimKey, rows);
+      const total = rows.reduce((a, r) => a + r.users, 0);
+      const inactive = skipKey ? counts[skipKey] || 0 : 0;
+      if (skipKey) delete counts[skipKey];
+      return { ...g, counts, inactive, total, n: total - inactive };
+    });
+    if (dimKey === 'engagement' && only === 'analysis' && _segEngBasis === 'scatter') groups.splice(0, groups.length, ...groups.map(segEngFromPoints));
+    const all = {};
+    groups.forEach((g) => Object.assign(all, g.counts));
+    const keys = segKeys(dimKey, all);
+    const rate = (g) => (g.total ? Math.round((g.n / g.total) * 100) : 0);
+    const small = (g) => (g.n < 30 ? ' · 표본 적음' : '');
+    const shortLabel = (g) => g.label.replace('최근 30일 ', '30일 ').replace(' 가입자', '');
+    let foot = '';
+    if (activeOnly && groups[0].inactive) foot = `30일 미접속 ${groups[0].inactive.toLocaleString()}명 제외`;
+    if (survey) {
+      foot = groups.length === 1
+        ? `미응답 ${groups[0].inactive.toLocaleString()}명 제외`
+        : `미응답 제외: ${groups.map((g) => `${shortLabel(g)} ${g.inactive.toLocaleString()}명`).join(' · ')}`;
+      if (groups.some((g) => g.id === 'all')) foot += ' · 설문은 11월부터라 응답자는 대부분 11월 이후 가입';
+    }
+    if (foot) foot = `<p class="db-quad-foot">${foot}</p>`;
+    const below = (html) => (html ? `<div class="db-seg-below">${html}</div>` : '');
+    const nEl = only && document.querySelector(`[data-n-for="${dimKey}"]`);
+    if (nEl) {
+      const g0 = groups[0];
+      nEl.textContent = survey
+        ? `응답 ${g0.n.toLocaleString()}명 · 응답률 ${rate(g0)}%${small(g0)}`
+        : `n=${g0.n.toLocaleString()}${activeOnly ? ' (30일 접속)' : ''}`;
+    }
+    const colors = segColors(dimKey, keys);
+    const share = (g, k) => (g.n ? ((g.counts[k] || 0) / g.n) * 100 : 0);
+    const diffText = (g, k) => {
+      if (g.id === 'all' || only) return '';
+      const d = share(g, k) - share(groups[0], k);
+      return ` · 전체 대비 ${d > 0 ? '+' : ''}${d.toFixed(1)}%p`;
+    };
+    const view = SEG_VIEW[dimKey];
+
+    Object.keys(_segCharts).filter((k) => k.startsWith(dimKey + ':')).forEach((k) => { _segCharts[k].destroy(); delete _segCharts[k]; });
+
+    const legend = only ? '' : `<div class="db-seg-legend">${groups.map((g) =>
+      `<span><i style="background:${SEG_GROUP_COLORS[g.id]}"></i>${g.label}<small>${survey
+        ? `응답 ${g.n.toLocaleString()}명 · ${rate(g)}%${small(g)}` : `n=${g.n.toLocaleString()}`}</small></span>`).join('')}</div>`;
+
+    if (view === 'quad') { box.innerHTML = legend + segQuadHtml(dimKey, groups, box.dataset.layout === 'row'); return; }
+
+    if (view === 'stack') { // 100% 가로 막대 하나 + 아래 항목별 인원·비율
+      const g = groups[0];
+      box.innerHTML = `<div class="db-seg-stack-area"><div class="db-seg-stack">${keys.map((k, i) => {
+          const v = share(g, k);
+          return v ? `<div style="width:${v}%;background:${colors[i]}" title="${segName(dimKey, k)} ${(g.counts[k] || 0).toLocaleString()}명 (${v.toFixed(1)}%)">${v >= 8 ? Math.round(v) + '%' : ''}</div>` : '';
+        }).join('')}</div></div>` + below(`<div class="db-seg-legend">${keys.map((k, i) =>
+          `<span><i style="background:${colors[i]}"></i>${segName(dimKey, k)}<small>${(g.counts[k] || 0).toLocaleString()}명 · ${share(g, k).toFixed(1)}%</small></span>`).join('')}</div>` + foot);
+      return;
+    }
+
+    if (view === 'donut') {
+      const catLegend = `<div class="db-seg-legend db-seg-legend--center">${keys.map((k, i) =>
+        `<span><i style="background:${colors[i]}"></i>${segName(dimKey, k)}</span>`).join('')}</div>` + foot;
+      box.innerHTML = `<div class="db-seg-donuts${only ? ' db-seg-donuts--one' : ''}" style="grid-template-columns:repeat(${groups.length}, minmax(0, 1fr))">${groups.map((g) =>
+        `<div class="db-seg-donut">${only ? '' : `<p>${g.label} <small>n=${g.n.toLocaleString()}</small></p>`}<div class="db-seg-chart"><canvas></canvas></div></div>`).join('')}</div>` + below(catLegend + foot);
+      box.querySelectorAll('canvas').forEach((cv, gi) => {
+        const g = groups[gi];
+        _segCharts[`${dimKey}:${g.id}`] = new Chart(cv, {
+          type: 'doughnut',
+          data: { labels: keys.map((k) => segName(dimKey, k)), datasets: [{ data: keys.map((k) => g.counts[k] || 0), backgroundColor: colors, borderWidth: 0 }] },
+          options: {
+            responsive: true, maintainAspectRatio: false, animation: false, cutout: '60%',
+            plugins: {
+              legend: { display: false },
+              tooltip: { callbacks: { label: (it) => `${it.label}: ${it.parsed.toLocaleString()}명 (${share(g, keys[it.dataIndex]).toFixed(1)}%)${diffText(g, keys[it.dataIndex])}` } },
+            },
+          },
+          plugins: [segDonutPctPlugin],
+        });
+      });
+      return;
+    }
+
+    // bar(세로) / hbar(가로): 집단마다 색 하나, 값은 집단 안 비율. 한 집단만이면 원래처럼 인원수
+    const horiz = view === 'hbar';
+    const height = horiz ? Math.max(200, keys.length * (only ? 28 : groups.length * 12) + 48) : 240;
+    box.innerHTML = legend + `<div class="db-seg-chart" style="height:${height}px"><canvas></canvas></div>` + below(foot);
+    const datasets = groups.map((g) => ({
+      label: g.label,
+      data: keys.map((k) => (only && !survey ? g.counts[k] || 0 : share(g, k))),
+      backgroundColor: only ? keys.map((k) => (SEG_DIMS[dimKey].unknown[k] ? SEG_UNKNOWN_COLOR : '#4f7cff')) : SEG_GROUP_COLORS[g.id],
+      borderRadius: 3,
+      barPercentage: 0.9,
+      categoryPercentage: horiz ? 0.8 : 0.7,
+    }));
+    const valueAxis = {
+      beginAtZero: true,
+      grid: { color: dbChartGridColor() },
+      ticks: { callback: (v) => (only && !survey ? v : v + '%') },
+    };
+    _segCharts[`${dimKey}:bar`] = new Chart(box.querySelector('canvas'), {
+      type: 'bar',
+      data: { labels: keys.map((k) => segName(dimKey, k)), datasets },
       options: {
-        responsive: true, maintainAspectRatio: false, animation: false, cutout: '60%',
+        responsive: true, maintainAspectRatio: false, animation: false,
+        indexAxis: horiz ? 'y' : 'x',
+        interaction: { mode: 'index', intersect: false, axis: horiz ? 'y' : 'x' },
         plugins: {
-          legend: { position: 'right' },
-          tooltip: { callbacks: { label: (it) => `${it.label}: ${it.parsed.toLocaleString()}명 (${segPct(it.parsed, total)}%)` } },
+          legend: { display: false },
+          tooltip: { callbacks: { label: (it) => {
+            const g = groups[it.datasetIndex];
+            const k = keys[it.dataIndex];
+            return `${g.label}: ${(g.counts[k] || 0).toLocaleString()}명 (${share(g, k).toFixed(1)}%)${diffText(g, k)}`;
+          } } },
         },
+        scales: horiz
+          ? { x: valueAxis, y: { grid: { display: false } } }
+          : { x: { grid: { display: false }, ticks: { maxRotation: 0, autoSkip: false, font: { size: 11 } } }, y: valueAxis },
       },
-      plugins: [{
-        // 조각 위에 비율 표시(3% 미만 조각은 좁아서 생략 — 툴팁으로 확인)
-        id: 'segDonutPct',
-        afterDatasetsDraw(chart) {
-          const { ctx } = chart;
-          const data = chart.data.datasets[0].data;
-          ctx.save();
-          ctx.font = '600 12px Pretendard, sans-serif';
-          ctx.fillStyle = '#fff';
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          chart.getDatasetMeta(0).data.forEach((arc, i) => {
-            if (!total || data[i] / total < 0.03) return;
-            const { x, y } = arc.tooltipPosition();
-            ctx.fillText(`${segPct(data[i], total)}%`, x, y);
-          });
-          ctx.restore();
-        },
-      }],
     });
   }
 
-  function segRenderBar(dimKey, canvasId, exclude = []) {
-    const counts = segCount(dimKey, _segRows);
-    const keys = segKeys(dimKey, counts).filter((k) => !exclude.includes(k));
-    const total = keys.reduce((a, k) => a + counts[k], 0);
-    if (_segCharts[dimKey]) _segCharts[dimKey].destroy();
-    _segCharts[dimKey] = new Chart(document.getElementById(canvasId), {
-      type: 'bar',
-      data: {
-        labels: keys.map((k) => segName(dimKey, k)),
-        datasets: [{ data: keys.map((k) => counts[k]), backgroundColor: keys.map((k) => (SEG_DIMS[dimKey].unknown[k] ? SEG_UNKNOWN_COLOR : '#4f7cff')), borderRadius: 4 }],
-      },
+  // 접속 분포: 유저 한 명 = 점. 가로 = 주당 접속 횟수, 세로 = 세션 체류시간 중앙값(분), 둘 다 로그 축.
+  //   점선 = 4분면 기준선(주 1.56회 · 2.55분). 색 = 접속패턴. 세션 3회 미만(데이터부족)은 점에서 빼고 아래에 인원수로
+  const SEG_BASE = { freq: 1.56, dur: 2.55 };
+  const segQuadOf = (p) => (p.freq >= SEG_BASE.freq ? (p.dur >= SEG_BASE.dur ? 'heavy_user' : 'habitual') : (p.dur >= SEG_BASE.dur ? 'immersive' : 'light_user'));
+  // 접속패턴 4칸의 집계 기준: scatter = 산점도 점(실제 행동으로 분류된 유저)만 / all = DB 분류 전체(가입 때 설문 임시값 포함)
+  let _segEngBasis = 'scatter';
+  document.querySelectorAll('#seg-eng-basis button').forEach((btn) => btn.addEventListener('click', () => {
+    _segEngBasis = btn.dataset.basis;
+    document.querySelectorAll('#seg-eng-basis button').forEach((x) => x.classList.toggle('active', x === btn));
+    if (_segAll.length) document.querySelectorAll('.db-seg[data-dim="engagement"]').forEach(segRenderBlock);
+  }));
+  function segEngFromPoints(g) {
+    const pts = _segPoints.filter(g.has);
+    const counts = {};
+    pts.forEach((p) => { const k = p.sessions < 3 ? '_insufficient' : segQuadOf(p); counts[k] = (counts[k] || 0) + 1; });
+    return { ...g, counts, inactive: 0, total: pts.length, n: pts.length };
+  }
+  let _segPoints = [];
+  const segBaseLines = {
+    id: 'segBaseLines',
+    beforeDatasetsDraw(chart) {
+      const { ctx, chartArea: { left, right, top, bottom }, scales: { x, y } } = chart;
+      ctx.save();
+      ctx.strokeStyle = dbCssVar('--text-muted');
+      ctx.setLineDash([4, 4]);
+      const px = Math.round(x.getPixelForValue(SEG_BASE.freq)) + 0.5;
+      const py = Math.round(y.getPixelForValue(SEG_BASE.dur)) + 0.5;
+      ctx.beginPath(); ctx.moveTo(px, top); ctx.lineTo(px, bottom); ctx.moveTo(left, py); ctx.lineTo(right, py); ctx.stroke();
+      ctx.restore();
+    },
+  };
+  function segRenderScatter(box, g) {
+    const pts = _segPoints.filter(g.has);
+    const ok = pts.filter((p) => p.sessions >= 3);
+    const quad = segQuadOf;
+    const order = SEG_DIMS.engagement.order;
+    const colors = segColors('engagement', order);
+    const nEl = document.querySelector('[data-n-for="scatter"]');
+    if (nEl) nEl.textContent = `n=${ok.length.toLocaleString()}`;
+    if (_segCharts['scatter:pt']) _segCharts['scatter:pt'].destroy();
+    box.innerHTML = `<div class="db-seg-chart db-seg-chart--square"><canvas></canvas></div><div class="db-seg-below">`
+      + `<div class="db-seg-legend">${order.map((k, i) => `<span><i style="background:${colors[i]}"></i>${segName('engagement', k)}</span>`).join('')}</div>`
+      + `<p class="db-quad-foot">세션 3회 미만 ${(pts.length - ok.length).toLocaleString()}명 제외 · 최근 90일 기준</p></div>`;
+    const axis = (title, min, max, unit) => ({
+      type: 'logarithmic', min, max,
+      grid: { color: dbChartGridColor() },
+      title: { display: true, text: title },
+      ticks: { autoSkip: false, callback: (v) => ([0.1, 0.3, 1, 3, 10, 30, 60].includes(v) ? v + unit : '') },
+    });
+    _segCharts['scatter:pt'] = new Chart(box.querySelector('canvas'), {
+      type: 'scatter',
+      data: { datasets: order.map((k, i) => ({
+        label: segName('engagement', k),
+        data: ok.filter((p) => quad(p) === k).map((p) => ({ x: p.freq, y: p.dur })),
+        backgroundColor: colors[i] + '99', pointRadius: 2.5, pointHoverRadius: 5,
+      })) },
       options: {
         responsive: true, maintainAspectRatio: false, animation: false,
         plugins: {
           legend: { display: false },
-          tooltip: { callbacks: { label: (it) => `${it.parsed.y.toLocaleString()}명 (${segPct(it.parsed.y, total)}%)` } },
+          tooltip: { callbacks: { label: (it) => `${it.dataset.label} · 주 ${it.parsed.x.toFixed(1)}회 · ${it.parsed.y.toFixed(1)}분` } },
+        },
+        scales: { x: axis('주당 접속 횟수', 0.1, 30, '회'), y: axis('체류시간 중앙값', 0.1, 60, '분') },
+      },
+      plugins: [segBaseLines],
+    });
+  }
+
+  // 레벨 분포: 가로축 레벨 1~50(경험치는 레벨이 오를수록 급격히 커져 그대로 두면 왼쪽에 몰림), 5레벨마다 세로 보조선
+  const segLevelGuides = {
+    id: 'segLevelGuides',
+    beforeDatasetsDraw(chart) {
+      const { ctx, chartArea: { top, bottom }, scales: { x } } = chart;
+      ctx.save();
+      ctx.strokeStyle = dbChartGridColor();
+      ctx.setLineDash([3, 3]);
+      for (let lv = 5; lv <= 50; lv += 5) {
+        const px = Math.round(x.getPixelForValue(lv - 1)) + 0.5;
+        ctx.beginPath(); ctx.moveTo(px, top); ctx.lineTo(px, bottom); ctx.stroke();
+      }
+      ctx.restore();
+    },
+  };
+  function segRenderLevel(box, g) {
+    const rows = _segAll.filter(g.has);
+    const counts = Array(50).fill(0);
+    let none = 0;
+    rows.forEach((r) => { if (r.level) counts[r.level - 1] += r.users; else none += r.users; });
+    const n = counts.reduce((a, v) => a + v, 0);
+    const sorted = [];
+    counts.forEach((c, i) => { for (let k = 0; k < c; k++) sorted.push(i + 1); });
+    const med = sorted.length ? sorted[Math.floor(sorted.length / 2)] : '-';
+    const nEl = document.querySelector('[data-n-for="level"]');
+    if (nEl) nEl.textContent = `n=${n.toLocaleString()} · 중앙값 Lv.${med}`;
+    if (_segCharts['level:bar']) _segCharts['level:bar'].destroy();
+    box.innerHTML = `<div class="db-seg-chart"><canvas></canvas></div>`
+      + (none ? `<div class="db-seg-below"><p class="db-quad-foot">경험치 기록 없음 ${none.toLocaleString()}명 제외</p></div>` : '');
+    _segCharts['level:bar'] = new Chart(box.querySelector('canvas'), {
+      type: 'bar',
+      data: { labels: counts.map((_, i) => i + 1), datasets: [{ data: counts, backgroundColor: '#4f7cff', barPercentage: 1, categoryPercentage: 0.9 }] },
+      options: {
+        responsive: true, maintainAspectRatio: false, animation: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: { callbacks: { title: (it) => `Lv.${it[0].label}`, label: (it) => `${it.parsed.y.toLocaleString()}명 (${n ? (it.parsed.y / n * 100).toFixed(1) : 0}%)` } },
         },
         scales: {
-          x: { grid: { display: false } },
-          y: { grid: { color: dbChartGridColor() }, title: { display: true, text: '명' } },
+          x: { grid: { display: false }, ticks: { autoSkip: false, maxRotation: 0, font: { size: 11 }, callback: (v, i) => ((i + 1) % 5 === 0 || i === 0 ? i + 1 : '') } },
+          y: { beginAtZero: true, grid: { color: dbChartGridColor() } },
         },
       },
+      plugins: [segLevelGuides],
     });
   }
 
-  // 4칸 카드. layout = 화면 배치 순서(좌상, 우상, 좌하, 우하). 비율은 4칸 합계(분류된 유저) 대비.
-  function segRenderQuad(dimKey, gridId, footId, layout) {
-    const counts = segCount(dimKey, _segRows);
-    const classified = layout.reduce((a, k) => a + (counts[k] || 0), 0);
-    const total = segTotal();
-    document.getElementById(gridId).innerHTML = layout.map((k) => {
-      const n = counts[k] || 0;
-      return `<div class="db-quad-cell">
-        <p class="db-quad-name">${segName(dimKey, k)}</p>
-        <p class="db-quad-value">${n.toLocaleString()}명</p>
-        <p class="db-quad-pct">${segPct(n, classified)}%</p>
-      </div>`;
-    }).join('');
-    const extras = Object.keys(SEG_DIMS[dimKey].unknown)
-      .map((k) => `${SEG_DIMS[dimKey].unknown[k]} ${(counts[k] || 0).toLocaleString()}명`)
-      .join(' · ');
-    document.getElementById(footId).textContent =
-      `분류된 ${classified.toLocaleString()}명 기준 비율 (전체의 ${segPct(classified, total)}%) · 제외: ${extras}`;
-  }
-
-  function segRenderCross() {
-    const xDim = document.getElementById('seg-x').value;
-    const yDim = document.getElementById('seg-y').value;
-    const mode = document.getElementById('seg-mode').value;
-
-    const xCounts = segCount(xDim, _segRows);
-    const yCounts = segCount(yDim, _segRows);
-    const xKeys = segKeys(xDim, xCounts);
-    const yKeys = segKeys(yDim, yCounts);
-    const yColors = segColors(yDim, yKeys);
-
-    // cell[xKey][yKey] = 인원수
+  // 페르소나별 실제 정답률: 영역(반주·솔로·화성학)별 중앙값. 그 영역 훈련 기록이 있는 유저만
+  const SKILL_AREAS = [
+    { key: 'acc_comping', label: '반주 (코드맞추기)', color: '#4f7cff' },
+    { key: 'acc_soloing', label: '솔로 (스케일)', color: '#2E9E72' },
+    { key: 'acc_harmony', label: '화성학 (코드조합)', color: '#7B52CC' },
+  ];
+  function segRenderSkill(box, g) {
+    const rows = _segAll.filter(g.has);
+    const personas = SEG_DIMS.persona.order;
+    const median = (list) => { // list: [[값, 인원]]
+      const total = list.reduce((a, [, w]) => a + w, 0);
+      if (!total) return null;
+      list.sort((a, b) => a[0] - b[0]);
+      let acc = 0;
+      for (const [v, w] of list) { acc += w; if (acc >= total / 2) return v; }
+      return null;
+    };
     const cell = {};
-    _segRows.forEach((r) => {
-      const xk = SEG_DIMS[xDim].key(r);
-      const yk = SEG_DIMS[yDim].key(r);
-      cell[xk] = cell[xk] || {};
-      cell[xk][yk] = (cell[xk][yk] || 0) + r.users;
-    });
-
-    const datasets = yKeys.map((yk, i) => ({
-      label: segName(yDim, yk),
-      backgroundColor: yColors[i],
-      data: xKeys.map((xk) => {
-        const n = (cell[xk] && cell[xk][yk]) || 0;
-        return mode === 'pct' ? (xCounts[xk] ? n / xCounts[xk] * 100 : 0) : n;
+    let measured = 0;
+    rows.forEach((r) => { if (SKILL_AREAS.some((a) => r[a.key] != null)) measured += r.users; });
+    const datasets = SKILL_AREAS.map((a) => ({
+      label: a.label,
+      backgroundColor: a.color,
+      borderRadius: 3, barPercentage: 0.9, categoryPercentage: 0.7,
+      data: personas.map((p) => {
+        const list = rows.filter((r) => r.persona === p && r[a.key] != null).map((r) => [r[a.key], r.users]);
+        cell[`${p}:${a.key}`] = list.reduce((s, [, w]) => s + w, 0);
+        return median(list);
       }),
-      _raw: xKeys.map((xk) => (cell[xk] && cell[xk][yk]) || 0),
     }));
-
-    if (_segCharts.cross) _segCharts.cross.destroy();
-    _segCharts.cross = new Chart(document.getElementById('canvas-seg-cross'), {
+    const nEl = document.querySelector('[data-n-for="skill"]');
+    if (nEl) nEl.textContent = `훈련 기록 ${measured.toLocaleString()}명`;
+    if (_segCharts['skill:bar']) _segCharts['skill:bar'].destroy();
+    box.innerHTML = `<div class="db-seg-legend">${SKILL_AREAS.map((a) => `<span><i style="background:${a.color}"></i>${a.label}</span>`).join('')}</div>`
+      + `<div class="db-seg-chart"><canvas></canvas></div>`;
+    _segCharts['skill:bar'] = new Chart(box.querySelector('canvas'), {
       type: 'bar',
-      data: { labels: xKeys.map((k) => segName(xDim, k)), datasets },
+      data: { labels: personas.map((p) => segName('persona', p)), datasets },
       options: {
         responsive: true, maintainAspectRatio: false, animation: false,
         interaction: { mode: 'index', intersect: false },
         plugins: {
-          legend: { position: 'bottom', labels: { boxWidth: 10 } }, // 범례 클릭 = 그 항목 숨김/표시(Chart.js 기본)
-          tooltip: {
-            callbacks: {
-              title: (items) => `${SEG_DIMS[xDim].label}: ${items[0].label} (${xCounts[xKeys[items[0].dataIndex]].toLocaleString()}명)`,
-              label: (it) => {
-                const n = it.dataset._raw[it.dataIndex];
-                const xTotal = xCounts[xKeys[it.dataIndex]];
-                return `${it.dataset.label}: ${n.toLocaleString()}명 (${segPct(n, xTotal)}%)`;
-              },
-            },
-          },
+          legend: { display: false },
+          tooltip: { callbacks: { label: (it) => {
+            const n = cell[`${personas[it.dataIndex]}:${SKILL_AREAS[it.datasetIndex].key}`];
+            return `${it.dataset.label}: ${it.parsed.y == null ? '기록 없음' : it.parsed.y + '%'} (${n.toLocaleString()}명)`;
+          } } },
         },
         scales: {
-          x: { stacked: true, grid: { display: false }, title: { display: true, text: SEG_DIMS[xDim].label } },
-          y: {
-            stacked: true,
-            max: mode === 'pct' ? 100 : undefined,
-            grid: { color: dbChartGridColor() },
-            ticks: { callback: (v) => (mode === 'pct' ? v + '%' : v) },
-            title: { display: true, text: mode === 'pct' ? `${SEG_DIMS[yDim].label} 비율(%)` : '명' },
-          },
+          x: { grid: { display: false }, ticks: { maxRotation: 0, autoSkip: false, font: { size: 11 } } },
+          y: { min: 0, max: 100, grid: { color: dbChartGridColor() }, ticks: { callback: (v) => v + '%' } },
         },
       },
     });
   }
 
-  function segRenderAll() {
-    if (!_segRows.length) return;
-    segRenderDonut('gender', 'canvas-seg-gender');
-    segRenderBar('age', 'canvas-seg-age');
-    segRenderBar('persona', 'canvas-seg-persona');
-    // 플랫폼·버전: 최근 30일 활성 유저만(미접속은 차트에서 빼고 아래 한 줄로)
-    segRenderDonut('platform', 'canvas-seg-platform', ['_inactive']);
-    segRenderBar('version', 'canvas-seg-version', ['_inactive']);
-    const inactive = segCount('platform', _segRows)._inactive || 0;
-    const active = segTotal() - inactive;
-    const activeText = `30일 활성 ${active.toLocaleString()}명 기준 · 30일 미접속 ${inactive.toLocaleString()}명 제외`;
-    document.getElementById('seg-platform-foot').textContent = activeText;
-    document.getElementById('seg-version-foot').textContent = activeText;
-    // 접속패턴: 세로축 = 체류시간(위가 길다), 가로축 = 빈도(오른쪽이 잦다)
-    segRenderQuad('engagement', 'seg-engagement-grid', 'seg-engagement-foot', ['immersive', 'heavy_user', 'light_user', 'habitual']);
-    segRenderQuad('pref', 'seg-pref-grid', 'seg-pref-foot', ['comping', 'soloing', 'harmony', 'toolkit']);
-    segRenderCross();
+  // 4칸: 칸마다 세 집단의 비율(4칸에 분류된 유저 기준)과 전체 대비 %p. 미계산·데이터부족은 아래 줄에 인원수로
+  function segQuadHtml(dimKey, groups, asRow) {
+    const q = SEG_QUAD[dimKey];
+    const cls = groups.map((g) => ({ g, n: q.layout.reduce((a, k) => a + (g.counts[k] || 0), 0) }));
+    const pct = (c, k) => (c.n ? ((c.g.counts[k] || 0) / c.n) * 100 : 0);
+    if (asRow) { // 산점도 위 한 줄: 점 색과 같은 색 표시 + 비율 크게, 인원 작게
+      const order = SEG_DIMS[dimKey].order;
+      const colors = segColors(dimKey, order);
+      const uk = Object.keys(SEG_DIMS[dimKey].unknown);
+      const basis = _segEngBasis === 'scatter' ? '산점도와 같은 유저' : '가입 때 설문 임시값 포함';
+      return `<div class="db-quad-row4">${order.map((k, i) => `<div class="db-quad-cell db-quad-cell--sm">
+          <p class="db-quad-name"><i style="background:${colors[i]}"></i>${segName(dimKey, k)}</p>
+          <p class="db-quad-value">${pct(cls[0], k).toFixed(1)}%</p>
+          <p class="db-quad-pct">${(cls[0].g.counts[k] || 0).toLocaleString()}명</p>
+        </div>`).join('')}</div>`
+        + `<p class="db-quad-foot">${basis} · 분류된 ${cls[0].n.toLocaleString()}명 기준 · 제외: ${uk.map((k) => `${SEG_DIMS[dimKey].unknown[k]} ${(cls[0].g.counts[k] || 0).toLocaleString()}명`).join(' · ')}</p>`;
+    }
+    const cells = cls.length === 1 ? q.layout.map((k) => `<div class="db-quad-cell">
+        <p class="db-quad-name">${segName(dimKey, k)}</p>
+        <p class="db-quad-value">${(cls[0].g.counts[k] || 0).toLocaleString()}명</p>
+        <p class="db-quad-pct">${pct(cls[0], k).toFixed(1)}%</p>
+      </div>`).join('') : q.layout.map((k) => `<div class="db-quad-cell">
+        <p class="db-quad-name">${segName(dimKey, k)}</p>
+        ${cls.map((c, i) => {
+          const v = pct(c, k);
+          const d = i ? v - pct(cls[0], k) : null;
+          const dc = d > 0 ? ' db-seg-diff--up' : d < 0 ? ' db-seg-diff--down' : '';
+          return `<p class="db-quad-row"><span><i style="background:${SEG_GROUP_COLORS[c.g.id]}"></i>${c.g.label.replace('최근 30일 ', '30일 ')}</span>`
+            + `<b>${v.toFixed(1)}%${d == null ? '<span class="db-seg-diff"></span>' : `<span class="db-seg-diff${dc}">${d > 0 ? '+' : ''}${d.toFixed(1)}%p</span>`}</b></p>`;
+        }).join('')}
+      </div>`).join('');
+    const grid = `<div class="db-quad-grid">${cells}</div>`;
+    const body = q.y
+      ? `<div class="db-quad-wrap"><div class="db-quad-axis-y">${q.y}</div>${grid}<div class="db-quad-axis-x">${q.x}</div></div>`
+      : `<div class="db-quad-wrap db-quad-wrap--noaxis">${grid}</div>`;
+    const uk = Object.keys(SEG_DIMS[dimKey].unknown);
+    if (cls.length === 1) {
+      const basis = dimKey === 'engagement' ? (_segEngBasis === 'scatter' ? '산점도와 같은 유저 · ' : '가입 때 설문 임시값 포함 · ') : '';
+      return body + `<p class="db-quad-foot">${basis}4칸에 분류된 ${cls[0].n.toLocaleString()}명 기준 · 제외: ${uk.map((k) => `${SEG_DIMS[dimKey].unknown[k]} ${(cls[0].g.counts[k] || 0).toLocaleString()}명`).join(' · ')}</p>`;
+    }
+    const extras = cls.map((c) => `${c.g.label.replace('최근 30일 ', '30일 ').replace(' 가입자', '')} ${uk.map((k) => (c.g.counts[k] || 0).toLocaleString()).join('·')}`).join(' / ');
+    return body + `<p class="db-quad-foot">4칸에 분류된 유저 기준 · 제외(${uk.map((k) => SEG_DIMS[dimKey].unknown[k]).join('·')}): ${extras}</p>`;
   }
 
-  // 교차 비교 축 선택지 채우기(기본: X=연령대, Y=성별)
-  (function segInitSelects() {
-    const opts = (axis) => Object.entries(SEG_DIMS).map(([k, d]) => `<option value="${k}">${axis}: ${d.label}</option>`).join('');
-    const xSel = document.getElementById('seg-x');
-    const ySel = document.getElementById('seg-y');
-    xSel.innerHTML = opts('X');
-    ySel.innerHTML = opts('Y');
-    xSel.value = 'age';
-    ySel.value = 'gender';
-    ['seg-x', 'seg-y', 'seg-mode'].forEach((id) => {
-      document.getElementById(id).addEventListener('change', () => { if (_segRows.length) segRenderCross(); });
-    });
-  })();
+  function segRenderAll() {
+    if (!_segAll.length) return;
+    document.querySelectorAll('.db-seg').forEach(segRenderBlock);
+  }
 
   async function loadUserSegments() {
     const metaEl = document.getElementById('seg-meta');
@@ -2196,25 +2476,20 @@
     }
     const json = await resp.json();
     _segAll = json.rows || [];
+    _segPoints = json.points || [];
     _segComputedAt = json.computed_at;
     _segRefreshedAt = json.refreshed_at;
     segApplyScope();
   }
   let _segRefreshedAt = null;
 
-  // 대상 선택: 전체 가입자 / 최근 30일 활성(active_30d)
   let _segAll = [];
   function segApplyScope() {
-    const active = document.getElementById('seg-scope').value === 'active';
-    _segRows = active ? _segAll.filter((r) => r.active_30d) : _segAll;
     const calc = _segComputedAt ? new Date(_segComputedAt).toLocaleDateString('sv-SE') : '없음';
     document.getElementById('seg-meta').textContent =
-      `${active ? '최근 30일 활성' : '가입자'} ${segTotal().toLocaleString()}명(테스트 계정 제외) · 페르소나·패턴 계산일 ${calc}`
-      + (_segRefreshedAt ? ` · 집계 ${new Date(_segRefreshedAt).toLocaleString('sv-SE').slice(0, 16)}` : '');
+      `페르소나·패턴 계산일 ${calc} · 테스트 계정 제외`;
     segRenderAll();
   }
-  document.getElementById('seg-scope').addEventListener('change', () => { if (_segAll.length) segApplyScope(); });
-
   // ── 로그인 게이트 ──
   const gateEl = document.getElementById('db-gate');
   const gateErr = document.getElementById('db-gate-err');
