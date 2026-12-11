@@ -805,11 +805,12 @@
     <div class="db-chart-box db-chart-box--third db-rev-count" data-view="revenue" hidden>
       <div class="db-chart-header">
         <h2 class="db-chart-title">구독자</h2>
-        <div class="db-rev-unit db-rev-unit--sm" data-rev-unit="subs">
-          <button type="button" data-unit="day">일</button>
-          <button type="button" data-unit="week">주</button>
-          <button type="button" data-unit="month">월</button>
-        </div>
+        <select class="db-chart-select" id="range-subs">
+          <option value="all">전체</option>
+          <option value="7">7일</option>
+          <option value="30">30일</option>
+          <option value="180">6개월</option>
+        </select>
       </div>
       <div class="db-rev-scroll"><div class="db-rev-canvas-wrap"><canvas id="canvas-rev-subflow"></canvas></div></div>
       <div class="db-chart-legend-row">
@@ -1600,7 +1601,7 @@
   // 종류마다 성격에 맞는 차트 하나, 축 하나
   //  구독 = 그 시점 인원(잔고) → 누적 영역 / 일회성 = 띄엄띄엄 생기는 건수 → 쌓은 막대 / 광고 = 매일 이어지는 횟수 → 꺾은선
   const REV_MODES = {
-    subs: { chart: 'area', unit: '명', note: '누적 구독자 = 지금까지 구독한 사람 수(해지 포함) · 해지 기록 11/27부터', series: [
+    subs: { chart: 'area', unit: '명', note: '순 구독자 = 신규 − 해지 누적 · 해지 기록이 11/27부터라 그 전 해지는 빠짐', series: [
       { f: 'active_monthly', label: '월간 구독자', color: () => '#4f7cff' },
       { f: 'active_yearly', label: '연간 구독자', color: () => '#2E9E72' },
     ] },
@@ -1621,6 +1622,7 @@
   function _revKstToday() {
     return new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
   }
+  function addDaysKst(ymd, n) { const t = new Date(ymd + 'T00:00:00Z'); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0, 10); }
   function _revBucket(d, unit) { // d: 'YYYY-MM-DD' → 버킷 키
     if (unit === 'month') return d.slice(0, 7);
     if (unit === 'week') { // 월요일 시작 주
@@ -1654,25 +1656,35 @@
     Object.keys(REV_MODES).forEach(buildRevCountChart);
   }
 
-  // 구독자 카드 — 언제 들어오고 나갔는지: 신규 구독은 위로, 해지는 아래로(왼쪽 축)
-  //   + 누적 구독자 = 첫날부터 신규 구독을 더해 간 값(오른쪽 축). 해지는 빼지 않는다(현재 구독자는 아래 표)
-  function buildSubFlowChart(unit, rows) {
+  // 구독자 카드 — 언제 들어오고 나갔는지: 신규는 위로, 해지는 아래로(왼쪽 축), 월간·연간을 나눠 쌓음
+  //   + 순 구독자 = 첫날부터 (신규 − 해지)를 더해 간 값(오른쪽 축). 해지 기록은 11/27부터라 그 전 해지는 빠짐
+  //   기간: 7일·30일 = 일 단위 막대, 6개월·전체 = 주 단위 막대(일 단위면 막대가 너무 촘촘)
+  const SUB_FLOW = [
+    { f: 'sub_new_m',    sign: 1,  label: '신규 월간', color: () => dbCssVar('--blue') },
+    { f: 'sub_new_y',    sign: 1,  label: '신규 연간', color: () => '#2E9E72' },
+    { f: 'sub_cancel_m', sign: -1, label: '해지 월간', color: () => dbCssVar('--accent') },
+    { f: 'sub_cancel_y', sign: -1, label: '해지 연간', color: () => '#F08A84' },
+  ];
+  function buildSubFlowChart() {
     if (_revCharts.subflow) _revCharts.subflow.destroy();
-    let cum = 0;
-    const cumArr = rows.map((r) => (cum += r.sub_new || 0));
-    const peak = Math.max(1, ...rows.map((r) => Math.max(r.sub_new || 0, r.sub_cancel || 0)));
+    const range = document.getElementById('range-subs').value || 'all';
+    const unit = range === '7' || range === '30' ? 'day' : 'week';
+    const all = _revSeries(unit);
+    const val = (r, f) => r[f] || 0;
+    let net = 0;   // 순 구독자는 기간과 상관없이 첫날부터 누적
+    all.forEach((r) => { net += val(r, 'sub_new_m') + val(r, 'sub_new_y') - val(r, 'sub_cancel_m') - val(r, 'sub_cancel_y'); r._net = net; });
+    const from = range === 'all' ? '' : _revBucket(addDaysKst(_revKstToday(), -(Number(range) - 1)), unit);
+    const rows = all.filter((r) => r.label >= from);
+    const peak = Math.max(1, ...rows.map((r) => Math.max(val(r, 'sub_new_m') + val(r, 'sub_new_y'), val(r, 'sub_cancel_m') + val(r, 'sub_cancel_y'))));
     _revCharts.subflow = new Chart(document.getElementById('canvas-rev-subflow'), {
       type: 'bar',
       data: {
         labels: rows.map((r) => (unit === 'month'
           ? `${Number(r.label.slice(5, 7))}월`
           : `${Number(r.label.slice(5, 7))}/${Number(r.label.slice(8, 10))}`)),
-        datasets: [
-          { label: '신규 구독', data: rows.map((r) => r.sub_new || 0), backgroundColor: dbCssVar('--blue') },
-          { label: '해지', data: rows.map((r) => -(r.sub_cancel || 0)), backgroundColor: dbCssVar('--accent') },
-          { type: 'line', label: '누적 구독자', data: cumArr, yAxisID: 'yCum', borderColor: dbCssVar('--text-primary'),
-            backgroundColor: dbCssVar('--text-primary'), tension: 0, pointRadius: 0, borderWidth: 2, stack: 'cum' },
-        ],
+        datasets: SUB_FLOW.map((x) => ({ label: x.label, data: rows.map((r) => x.sign * val(r, x.f)), backgroundColor: x.color() }))
+          .concat([{ type: 'line', label: '순 구독자', data: rows.map((r) => r._net), yAxisID: 'yCum', borderColor: dbCssVar('--text-primary'),
+            backgroundColor: dbCssVar('--text-primary'), tension: 0, pointRadius: 0, borderWidth: 2, stack: 'net' }]),
       },
       options: {
         responsive: true,
@@ -1691,7 +1703,7 @@
           y: { stacked: true, min: -peak, max: peak, grid: { color: dbChartGridColor() },   // 0 기준 위아래 대칭
             ticks: { stepSize: Math.max(1, Math.ceil(peak / 3)), callback: (v) => (Number.isInteger(v) ? Math.abs(v) : '') },
             title: { display: true, text: '신규 / 해지' } },
-          yCum: { position: 'right', beginAtZero: true, grid: { drawOnChartArea: false }, ticks: { precision: 0 }, title: { display: true, text: '누적' } },
+          yCum: { position: 'right', beginAtZero: true, grid: { drawOnChartArea: false }, ticks: { precision: 0 }, title: { display: true, text: '순 구독자' } },
         },
       },
     });
@@ -1707,10 +1719,11 @@
       `<span class="db-legend-item"><span class="db-legend-dot" style="background:${x.color()};"></span>${x.label}</span>`).join('');
     document.getElementById('rev-note-' + key).textContent = mode.note;
     renderRevCountTable(key);
-    if (key === 'subs') {   // 구독자 카드 = 신규·해지 막대 + 누적 구독자 선 (구독자 수 추이는 기록이 12/11부터라 뺌)
-      document.getElementById('rev-legend-subs').innerHTML = [['신규 구독', dbCssVar('--blue')], ['해지', dbCssVar('--accent')], ['누적 구독자', dbCssVar('--text-primary')]].map(([l, c]) =>
+    if (key === 'subs') {   // 구독자 카드 = 신규·해지 막대(월간/연간) + 순 구독자 선. 일·주·월 대신 기간 선택
+      document.getElementById('rev-legend-subs').innerHTML = SUB_FLOW.map((x) => [x.label, x.color()])
+        .concat([['순 구독자', dbCssVar('--text-primary')]]).map(([l, c]) =>
         `<span class="db-legend-item"><span class="db-legend-dot" style="background:${c};"></span>${l}</span>`).join('');
-      buildSubFlowChart(unit, rows);
+      buildSubFlowChart();
       return;
     }
     // 스크롤 없이 전체 기간을 한 화면에 — 막대 수가 많으면 막대가 가늘어짐
@@ -1991,6 +2004,7 @@
     _revBasis = b.dataset.basis;
     if (_revData) { buildRevenueHistoryChart(); renderRevMonth(); }
   }));
+  document.getElementById('range-subs').addEventListener('change', () => { if (_revData) buildSubFlowChart(); });
   document.querySelectorAll('[data-rev-unit]').forEach((g) => g.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
     _revUnits[g.dataset.revUnit] = b.dataset.unit;
     if (_revData) buildRevCountChart(g.dataset.revUnit);
